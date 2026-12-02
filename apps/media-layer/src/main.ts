@@ -9,8 +9,11 @@ import type MediaLayerInteractionOptions from "@arcgis/core/views/3d/layers/supp
 import type MediaLayerView from "@arcgis/core/views/layers/MediaLayerView.js";
 import WebMap from "@arcgis/core/WebMap.js";
 import "@arcgis/map-components/components/arcgis-layer-list";
+import type { ArcgisLayerList } from "@arcgis/map-components/components/arcgis-layer-list";
 import "@arcgis/map-components/components/arcgis-map";
+import type { ArcgisMap } from "@arcgis/map-components/components/arcgis-map";
 import "@arcgis/map-components/components/arcgis-search";
+import type { ArcgisSearch } from "@arcgis/map-components/components/arcgis-search";
 import "@arcgis/map-components/components/arcgis-zoom";
 import "@esri/calcite-components/components/calcite-action";
 import "@esri/calcite-components/components/calcite-action-bar";
@@ -92,10 +95,10 @@ const editMediaToolSegmentedControl = document.querySelector<HTMLCalciteSegmente
 const editSourcePointsSwitch = document.querySelector<HTMLCalciteSwitchElement>(
   "#edit-source-points-switch",
 )!;
-const layerListElement = document.querySelector<HTMLArcgisLayerListElement>("arcgis-layer-list")!;
-const locationSearch = document.querySelector<HTMLArcgisSearchElement>("#media-location-search")!;
+const layerListElement = document.querySelector<ArcgisLayerList>("arcgis-layer-list")!;
+const locationSearch = document.querySelector<ArcgisSearch>("#media-location-search")!;
 const mapControlPointsGrid = document.querySelector<HTMLDivElement>("#map-control-points-grid")!;
-const mapElement = document.querySelector<HTMLArcgisMapElement>("arcgis-map")!;
+const mapElement = document.querySelector<ArcgisMap>("arcgis-map")!;
 const mapPointsSection = document.querySelector<HTMLCalciteBlockElement>("#map-points-section")!;
 const mediaUrlInput = document.querySelector<HTMLCalciteInputTextElement>("#new-media-url")!;
 const reshapePointControls = document.querySelector<HTMLDivElement>("#reshape-point-controls")!;
@@ -871,9 +874,10 @@ function setSaveDialogMode(mode: "create" | "overwrite") {
 }
 
 function setSelectedTool(tool: ToolType) {
-  const items = editMediaToolSegmentedControl.querySelectorAll(
-    "calcite-segmented-control-item",
-  ) as NodeListOf<HTMLCalciteSegmentedControlItemElement>;
+  const items =
+    editMediaToolSegmentedControl.querySelectorAll<HTMLCalciteSegmentedControlItemElement>(
+      "calcite-segmented-control-item",
+    );
 
   items.forEach((item) => {
     item.checked = item.value === tool;

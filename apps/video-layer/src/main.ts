@@ -1,8 +1,8 @@
 import Color from "@arcgis/core/Color.js";
 import config from "@arcgis/core/config.js";
+import type { TelemetryDisplayType } from "@arcgis/core/layerList/types.js";
 import FeatureLayer from "@arcgis/core/layers/FeatureLayer";
 import Layer from "@arcgis/core/layers/Layer.js";
-import type { TelemetryDisplayType } from "@arcgis/core/layerList/types.js";
 import VideoLayer from "@arcgis/core/layers/VideoLayer.js";
 import PortalItem from "@arcgis/core/portal/PortalItem.js";
 import request from "@arcgis/core/request.js";
@@ -14,8 +14,11 @@ import WebMap from "@arcgis/core/WebMap.js";
 import "@arcgis/map-components/components/arcgis-editor";
 import "@arcgis/map-components/components/arcgis-expand";
 import "@arcgis/map-components/components/arcgis-layer-list";
+import type { ArcgisLayerList } from "@arcgis/map-components/components/arcgis-layer-list";
 import "@arcgis/map-components/components/arcgis-map";
+import type { ArcgisMap } from "@arcgis/map-components/components/arcgis-map";
 import "@arcgis/map-components/components/arcgis-video-player";
+import type { ArcgisVideoPlayer } from "@arcgis/map-components/components/arcgis-video-player";
 import "@arcgis/map-components/components/arcgis-zoom";
 import "@esri/calcite-components/components/calcite-block";
 import "@esri/calcite-components/components/calcite-button";
@@ -95,39 +98,36 @@ const telemetrySymbolDefinitions = {
 // config.portalUrl = "https://dev0019062.esri.com/portal";
 config.portalUrl = "https://video-portal.idt.geocloud.com/portal";
 
-const addPortalLayersButton = document.querySelector(
+const addPortalLayersButton = document.querySelector<HTMLCalciteButtonElement>(
   "#add-portal-layers-button",
-)! as HTMLCalciteButtonElement;
-const frameEffectBrightnessSlider = document.querySelector(
+)!;
+const frameEffectBrightnessSlider = document.querySelector<HTMLCalciteSliderElement>(
   "#frame-effect-brightness-slider",
-)! as HTMLCalciteSliderElement;
-const frameEffectContrastSlider = document.querySelector(
+)!;
+const frameEffectContrastSlider = document.querySelector<HTMLCalciteSliderElement>(
   "#frame-effect-contrast-slider",
-)! as HTMLCalciteSliderElement;
-const frameEffectInvertSwitch = document.querySelector(
+)!;
+const frameEffectInvertSwitch = document.querySelector<HTMLCalciteSwitchElement>(
   "#frame-effect-invert-switch",
-)! as HTMLCalciteSwitchElement;
-const frameEffectSaturateSlider = document.querySelector(
+)!;
+const frameEffectSaturateSlider = document.querySelector<HTMLCalciteSliderElement>(
   "#frame-effect-saturate-slider",
-)! as HTMLCalciteSliderElement;
-const frameOpacitySlider = document.querySelector(
-  "#frame-opacity-slider",
-)! as HTMLCalciteSliderElement;
-const layerListElement = document.querySelector("arcgis-layer-list")! as HTMLArcgisLayerListElement;
-const opacitySlider = document.querySelector("#opacity-slider")! as HTMLCalciteSliderElement;
-const saveAsButton = document.querySelector("#save-as-button")! as HTMLCalciteButtonElement;
-const saveButton = document.querySelector("#save-button")! as HTMLCalciteButtonElement;
-const telemetryColorPicker = document.querySelector(
-  "#telemetry-color-picker",
-)! as HTMLCalciteColorPickerElement;
-const telemetrySymbolPanel = document.querySelector(
-  "#telemetry-symbol-panel",
-)! as HTMLCalcitePanelElement;
-const testingPropertiesSwitch = document.querySelector(
+)!;
+const frameOpacitySlider =
+  document.querySelector<HTMLCalciteSliderElement>("#frame-opacity-slider")!;
+const layerListElement = document.querySelector<ArcgisLayerList>("arcgis-layer-list")!;
+const opacitySlider = document.querySelector<HTMLCalciteSliderElement>("#opacity-slider")!;
+const saveAsButton = document.querySelector<HTMLCalciteButtonElement>("#save-as-button")!;
+const saveButton = document.querySelector<HTMLCalciteButtonElement>("#save-button")!;
+const telemetryColorPicker =
+  document.querySelector<HTMLCalciteColorPickerElement>("#telemetry-color-picker")!;
+const telemetrySymbolPanel =
+  document.querySelector<HTMLCalcitePanelElement>("#telemetry-symbol-panel")!;
+const testingPropertiesSwitch = document.querySelector<HTMLCalciteSwitchElement>(
   "#testing-properties-switch",
-)! as HTMLCalciteSwitchElement;
-const viewElement = document.querySelector("arcgis-map")! as HTMLArcgisMapElement;
-const videoPlayerElement = document.querySelector("arcgis-video-player")!;
+)!;
+const viewElement = document.querySelector<ArcgisMap>("arcgis-map")!;
+const videoPlayerElement = document.querySelector<ArcgisVideoPlayer>("arcgis-video-player")!;
 
 await init();
 
@@ -157,9 +157,7 @@ layerListElement.listItemCreatedFunction = (event) => {
   const { item } = event;
 
   if (item.layer?.type === "video" && item.content.type === "layer") {
-    const inlineVideoPlayer = document.createElement(
-      "arcgis-video-player",
-    ) as HTMLArcgisVideoPlayerElement;
+    const inlineVideoPlayer = document.createElement("arcgis-video-player");
     inlineVideoPlayer.autoDestroyDisabled = true;
     inlineVideoPlayer.inline = true;
     inlineVideoPlayer.layer = item.layer as VideoLayer;

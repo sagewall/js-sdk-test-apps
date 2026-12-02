@@ -459,8 +459,8 @@ async function listItemCreatedFunction(event: { item: Item }) {
       opacitySlider.min = 0;
       opacitySlider.max = 100;
       opacitySlider.value = (layer.opacity ?? 1) * 100;
-      opacitySlider.addEventListener("calciteSliderInput", (event) => {
-        const value = (event.target as HTMLCalciteSliderElement).value;
+      opacitySlider.addEventListener("calciteSliderInput", () => {
+        const value = opacitySlider.value;
         layer.opacity = Number(value) / 100;
       });
 
@@ -514,9 +514,7 @@ async function listItemCreatedFunction(event: { item: Item }) {
     if (item.layer?.type === "video" && item.content.type === "layer") {
       const videoLayer = item.layer as VideoLayer;
       videoLayer.telemetryDisplay.frame = true;
-      const inlineVideoPlayer = document.createElement(
-        "arcgis-video-player",
-      ) as HTMLArcgisVideoPlayerElement;
+      const inlineVideoPlayer = document.createElement("arcgis-video-player");
       inlineVideoPlayer.autoDestroyDisabled = true;
       inlineVideoPlayer.inline = true;
       inlineVideoPlayer.layer = videoLayer;
