@@ -62,6 +62,11 @@ layerList.listItemCreatedFunction = ({ item }) => {
           ]
         : []),
       new ActionButton({
+        id: "zoom-to-layer",
+        title: "Zoom to layer",
+        icon: "magnifying-glass-plus",
+      }),
+      new ActionButton({
         id: "remove-layer",
         title: `Remove ${layer.title}`,
         icon: "trash",
@@ -70,11 +75,26 @@ layerList.listItemCreatedFunction = ({ item }) => {
   );
 };
 
-layerList.addEventListener("arcgisTriggerAction", (event) => {
+layerList.addEventListener("arcgisTriggerAction", async (event) => {
   const { action, item } = event.detail;
   const layer = item.layer;
   if (action.id === "create-media-layer" && isGeospatialPDFLayer(layer)) {
     void addMediaLayer(layer);
+    return;
+  }
+  if (
+    action.id === "zoom-to-layer" &&
+    (isGeospatialPDFLayer(layer) || layer instanceof MediaLayer)
+  ) {
+    try {
+      await viewElement.viewOnReady();
+      await layer.load();
+      if (!layer.fullExtent) throw new Error("The layer does not have a geographic extent.");
+      await viewElement.goTo(layer.fullExtent.clone().expand(1.1));
+    } catch (error) {
+      console.error("Unable to zoom to layer", error);
+      showStatus("Unable to zoom to layer", String(error), "danger");
+    }
     return;
   }
   if (
