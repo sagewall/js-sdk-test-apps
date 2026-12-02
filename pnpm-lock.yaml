@@ -166,13 +166,13 @@ catalogs:
   default:
     '@arcgis/core':
       specifier: ~6.0.0-next.0
-      version: 6.0.0-next.55
+      version: 6.0.0-next.56
     '@arcgis/map-components':
       specifier: ~6.0.0-next.0
-      version: 6.0.0-next.55
+      version: 6.0.0-next.56
     '@esri/calcite-components':
       specifier: ~5.2.1
-      version: 5.2.1
+      version: 5.2.2
     typescript:
       specifier: ^7.0.2
       version: 7.0.2
@@ -198,13 +198,13 @@ importers:
     dependencies:
       '@arcgis/core':
         specifier: 'catalog:'
-        version: 6.0.0-next.55
+        version: 6.0.0-next.56
       '@arcgis/map-components':
         specifier: 'catalog:'
-        version: 6.0.0-next.55(@arcgis/core@6.0.0-next.55)(@esri/calcite-components@5.2.1(luxon@3.7.2))
+        version: 6.0.0-next.56(@arcgis/core@6.0.0-next.56)(@esri/calcite-components@5.2.2(luxon@3.7.2))
       '@esri/calcite-components':
         specifier: 'catalog:'
-        version: 5.2.1(luxon@3.7.2)
+        version: 5.2.2(luxon@3.7.2)
     devDependencies:
       typescript:
         specifier: 'catalog:'
@@ -220,13 +220,13 @@ importers:
     dependencies:
       '@arcgis/core':
         specifier: 'catalog:'
-        version: 6.0.0-next.55
+        version: 6.0.0-next.56
       '@arcgis/map-components':
         specifier: 'catalog:'
-        version: 6.0.0-next.55(@arcgis/core@6.0.0-next.55)(@esri/calcite-components@5.2.1(luxon@3.7.2))
+        version: 6.0.0-next.56(@arcgis/core@6.0.0-next.56)(@esri/calcite-components@5.2.2(luxon@3.7.2))
       '@esri/calcite-components':
         specifier: 'catalog:'
-        version: 5.2.1(luxon@3.7.2)
+        version: 5.2.2(luxon@3.7.2)
     devDependencies:
       typescript:
         specifier: 'catalog:'
@@ -242,13 +242,13 @@ importers:
     dependencies:
       '@arcgis/core':
         specifier: 'catalog:'
-        version: 6.0.0-next.55
+        version: 6.0.0-next.56
       '@arcgis/map-components':
         specifier: 'catalog:'
-        version: 6.0.0-next.55(@arcgis/core@6.0.0-next.55)(@esri/calcite-components@5.2.1(luxon@3.7.2))
+        version: 6.0.0-next.56(@arcgis/core@6.0.0-next.56)(@esri/calcite-components@5.2.2(luxon@3.7.2))
       '@esri/calcite-components':
         specifier: 'catalog:'
-        version: 5.2.1(luxon@3.7.2)
+        version: 5.2.2(luxon@3.7.2)
     devDependencies:
       typescript:
         specifier: 'catalog:'
@@ -264,13 +264,13 @@ importers:
     dependencies:
       '@arcgis/core':
         specifier: 'catalog:'
-        version: 6.0.0-next.55
+        version: 6.0.0-next.56
       '@arcgis/map-components':
         specifier: 'catalog:'
-        version: 6.0.0-next.55(@arcgis/core@6.0.0-next.55)(@esri/calcite-components@5.2.1(luxon@3.7.2))
+        version: 6.0.0-next.56(@arcgis/core@6.0.0-next.56)(@esri/calcite-components@5.2.2(luxon@3.7.2))
       '@esri/calcite-components':
         specifier: 'catalog:'
-        version: 5.2.1(luxon@3.7.2)
+        version: 5.2.2(luxon@3.7.2)
     devDependencies:
       typescript:
         specifier: 'catalog:'
@@ -286,13 +286,13 @@ importers:
     dependencies:
       '@arcgis/core':
         specifier: 'catalog:'
-        version: 6.0.0-next.55
+        version: 6.0.0-next.56
       '@arcgis/map-components':
         specifier: 'catalog:'
-        version: 6.0.0-next.55(@arcgis/core@6.0.0-next.55)(@esri/calcite-components@5.2.1(luxon@3.7.2))
+        version: 6.0.0-next.56(@arcgis/core@6.0.0-next.56)(@esri/calcite-components@5.2.2(luxon@3.7.2))
       '@esri/calcite-components':
         specifier: 'catalog:'
-        version: 5.2.1(luxon@3.7.2)
+        version: 5.2.2(luxon@3.7.2)
     devDependencies:
       typescript:
         specifier: 'catalog:'
@@ -308,13 +308,13 @@ importers:
     dependencies:
       '@arcgis/core':
         specifier: 'catalog:'
-        version: 6.0.0-next.55
+        version: 6.0.0-next.56
       '@arcgis/map-components':
         specifier: 'catalog:'
-        version: 6.0.0-next.55(@arcgis/core@6.0.0-next.55)(@esri/calcite-components@5.2.1(luxon@3.7.2))
+        version: 6.0.0-next.56(@arcgis/core@6.0.0-next.56)(@esri/calcite-components@5.2.2(luxon@3.7.2))
       '@esri/calcite-components':
         specifier: 'catalog:'
-        version: 5.2.1(luxon@3.7.2)
+        version: 5.2.2(luxon@3.7.2)
     devDependencies:
       typescript:
         specifier: 'catalog:'
@@ -330,13 +330,13 @@ importers:
     dependencies:
       '@arcgis/core':
         specifier: 'catalog:'
-        version: 6.0.0-next.55
+        version: 6.0.0-next.56
       '@arcgis/map-components':
         specifier: 'catalog:'
-        version: 6.0.0-next.55(@arcgis/core@6.0.0-next.55)(@esri/calcite-components@5.2.1(luxon@3.7.2))
+        version: 6.0.0-next.56(@arcgis/core@6.0.0-next.56)(@esri/calcite-components@5.2.2(luxon@3.7.2))
       '@esri/calcite-components':
         specifier: 'catalog:'
-        version: 5.2.1(luxon@3.7.2)
+        version: 5.2.2(luxon@3.7.2)
     devDependencies:
       typescript:
         specifier: 'catalog:'
@@ -352,7 +352,7 @@ importers:
     dependencies:
       '@esri/calcite-components':
         specifier: 'catalog:'
-        version: 5.2.1(luxon@3.7.2)
+        version: 5.2.2(luxon@3.7.2)
     devDependencies:
       typescript:
         specifier: 'catalog:'
@@ -381,35 +381,26 @@ importers:
 
 packages:
 
-  '@amcharts/amcharts5@5.24.1':
-    resolution: {integrity: sha512-Tt0UMyAj7Qd6EXoMdxyqk6WPKzGkPhy7QSvwtCAJAOaT36XQekc0ALAS0iKt9CJAHx4GRQq9EDHZ1VScQtBQsg==}
+  '@amcharts/amcharts5@5.25.0':
+    resolution: {integrity: sha512-vTgwJiYexpNI0arH+l6DnW9rPYV/S7Ds6rWuvah6ikxSf4FQSkhPUVHqHmB48/ylGm7khk3HrEqFOoLMYCCEtg==}
 
-  '@arcgis/common-components@6.0.0-next.55':
-    resolution: {integrity: sha512-rOk1tNmXbbjUz+FQ3IIrIZnZ5TDe/F5JPK4hpd8daHKJYRsDcu8u0YUZFF0cTUg3r7bT5Qzvh7cHDyvsgx6BKQ==}
+  '@arcgis/common-components@6.0.0-next.56':
+    resolution: {integrity: sha512-fuVf6ZLaClw0gxWj21dYZ4Jnfuw2866LsxCTvOPULo6M6PnWVHYji2TUkupxPGyoBkQDkGCr9fZ8NLk91O56aQ==}
     peerDependencies:
-      '@arcgis/core': 6.0.0-next.55
-      '@esri/calcite-components': ^5.2.1
+      '@arcgis/core': 6.0.0-next.56
+      '@esri/calcite-components': ^5.2.2
 
-  '@arcgis/core@6.0.0-next.55':
-    resolution: {integrity: sha512-BBjGtR+pcQDt5qG5Xc/r6AnfOs9ukZFMNswYn+UgTEi++s7FYsZrzmNbGyBJ0T308ph7nFpjEyT6e2juvvt66g==}
+  '@arcgis/core@6.0.0-next.56':
+    resolution: {integrity: sha512-8PBWxeUcvtBkQzTZ35s3BmEboz+5mq94Ml58XuM8eF/gKXt37Z1y0WTs3HQHVf3HUf8zBupCY8CbqZ2m6HQylg==}
 
-  '@arcgis/lumina-toolkit@6.0.0-next.55':
-    resolution: {integrity: sha512-F9WiGGQCHoSpCa7DUHH29SnF/26o05EhYlAblNj7Kmtl+OMYkDlLOwm6J8rEup6Gr87shxHsY6+lxT5rBDtkkw==}
+  '@arcgis/lumina-toolkit@6.0.0-next.56':
+    resolution: {integrity: sha512-TW9OgeTS+LJIzw2732HAENteROFHH/QcPM8HXBg+uG50yLBPm8ZuKB0A5nhvsL00dPUcWSYglS05EzQXV1KtHA==}
     peerDependencies:
-      '@arcgis/core': 6.0.0-next.55
-      '@arcgis/lumina': 6.0.0-next.55
+      '@arcgis/core': 6.0.0-next.56
+      '@arcgis/lumina': 6.0.0-next.56
 
-  '@arcgis/lumina@5.2.9':
-    resolution: {integrity: sha512-2ONmbgz0IInJbCSOBR9IwoRvtTuggMdXSoFHTUAhfDwWFIsa3/Y6l+nkactwbndIgPRWqW9fH1/oaVy9Cjc09g==}
-    peerDependencies:
-      '@lit/context': ^1.1.6
-      lit: ^3.3.0
-    peerDependenciesMeta:
-      '@lit/context':
-        optional: true
-
-  '@arcgis/lumina@6.0.0-next.55':
-    resolution: {integrity: sha512-kd5P2N8Eyi1UgSMvquylcdqVnur2fNhsVrIdOD6vlHaL1fvJ8thbEKxGONRtCcM69SA5t9yd2O81/WHaqWOdXw==}
+  '@arcgis/lumina@5.2.11':
+    resolution: {integrity: sha512-IbZqYgFxnmy7e7BRbwYEflKeBSNPKsYoLruGjqlZ02DKjrJswbwHrGhbIYb3FAjP7a3UC3bOXNXiHtHoVbzcew==}
     peerDependencies:
       '@lit/context': ^1.1.6
       lit: ^3.3.0
@@ -417,17 +408,26 @@ packages:
       '@lit/context':
         optional: true
 
-  '@arcgis/map-components@6.0.0-next.55':
-    resolution: {integrity: sha512-eatELV+trIeTLp6s0uv5rZDBwxDxCrKBkzMncEAIa5AwTUx8UBSfFFaslN1AdgnWd8D6TJ+ZWyA6H3CWkDKO7A==}
+  '@arcgis/lumina@6.0.0-next.56':
+    resolution: {integrity: sha512-7fshrWpLJNXbYoLBEKo5SN4bzwPxiknOdVPtvhEjfYRkkPotEDKEXCqrjPHtLXXptKDBX1k8rBeyUw2UQHGUlg==}
     peerDependencies:
-      '@arcgis/core': 6.0.0-next.55
-      '@esri/calcite-components': ^5.2.1
+      '@lit/context': ^1.1.6
+      lit: ^3.3.0
+    peerDependenciesMeta:
+      '@lit/context':
+        optional: true
 
-  '@arcgis/toolkit@5.2.9':
-    resolution: {integrity: sha512-zMZGFtoZNFexk6P6l6RtAsVRaCU14vqBYDcPC+uS+yq7Ar2KFc9vYEpu75NtRO4kcdNo0cxj9ImoZUNWVyQLtA==}
+  '@arcgis/map-components@6.0.0-next.56':
+    resolution: {integrity: sha512-NCcwKkU2ghx9O+MmJMMsxwSS5Tk+9zYYSfpkNRXQwV3XsGuTdTxmX7FjoiEB/M3ar0a15+H0V+gjnX+0OE+APg==}
+    peerDependencies:
+      '@arcgis/core': 6.0.0-next.56
+      '@esri/calcite-components': ^5.2.2
 
-  '@arcgis/toolkit@6.0.0-next.55':
-    resolution: {integrity: sha512-4sO6oVTXsVRFEYv3cUMWdLwalUpHbVXYN4AWwd41ydZeo7XCRSqJEXLTB7P25xj0m1HWJwa34sUJ6gTLle8TGA==}
+  '@arcgis/toolkit@5.2.11':
+    resolution: {integrity: sha512-zQg7afzfnqrW5TuByMqRHnz6ojLqfektd5iarg3oZBY8EzEzIt7AUGoEyuE/XvafpIYoFozl53WudKYj8u23iQ==}
+
+  '@arcgis/toolkit@6.0.0-next.56':
+    resolution: {integrity: sha512-7h/xT5VPWEI0768uwC021wETnkpOeudNNLeR7jTnIrfM7xu6b/u+KZtr3DvXCLiJjVkrL/sFJS4qqpDLgQmuVA==}
 
   '@babel/code-frame@7.29.7':
     resolution: {integrity: sha512-Aup7aUOfpbAUg2ROOJN6Iw5f9DMBlzu0mIkm/malLQFN/YQgO48wCj0Kxa3sEHJvPVFg7siR+qRInwXd2qhQKw==}
@@ -448,8 +448,8 @@ packages:
     resolution: {integrity: sha512-jaoh05C18aSWyEylZE/r+MQFIR+ZELCkLcGOqmgeaEfJI0lnRBUgEWxFKC06RoXYiP2iFqd4Lh7NhwmU7MaMEA==}
     engines: {node: '>=18.0.0'}
 
-  '@esri/calcite-components@5.2.1':
-    resolution: {integrity: sha512-MuXEYnf8TgZO/WItBOiem7dzF2EWBkQYkna/9rT0U3UlTegbrICdCfbNp4LL5Zq6R77a/e4SidI/rvDz/C8rAA==}
+  '@esri/calcite-components@5.2.2':
+    resolution: {integrity: sha512-iZ1TfSANa0JuKIpUBCPhXNQdmuIirLA+dkvWZdPJzc/Eb4bOIWd0N/wDSN9NMVRizosKiTi/EeTJ7ryCYb6LOQ==}
 
   '@esri/calcite-design-tokens@4.2.0':
     resolution: {integrity: sha512-TEdT1ptJ54Fogxr5MjuGQg5YVIjJWzll8hTgz14aSCiDsR02zsLBMDZONzl2UFghwP8f1zAtlRp86rHNnfAHmg==}
@@ -1452,8 +1452,8 @@ packages:
   flatpickr@4.6.13:
     resolution: {integrity: sha512-97PMG/aywoYpB4IvbvUJi0RQi8vearvU0oov1WW3k0WZPBMrTQVqekSX5CjSG/M4Q3i6A/0FKXC7RyAoAUUSPw==}
 
-  flatted@3.5.0:
-    resolution: {integrity: sha512-H1rcmGe7Uf0PeYcuqKoc+/0+b1QX5QEya1kPyJhx4JnZcQateq0R0MGBi6aHSPuptJ/EtnnP94/saw0M3pOJTw==}
+  flatted@3.5.1:
+    resolution: {integrity: sha512-qzp88St5qssOkS6hnWEvsFqE6SGoQtamMc6ghNo2s2idGn3rvHl/mdmLKQr5egZeVcqHfVCXtPoY+DP0flzPTg==}
 
   focus-trap@8.2.6:
     resolution: {integrity: sha512-4V7uTf/7Ax3ynfbey6K3o8NOfIz+go9atKNtFU+KCP5NWhyvn2M/Qk4HY+9kOi8NWujpglRGe0y6G3r/L5M/Pw==}
@@ -1584,13 +1584,10 @@ packages:
   magic-string@1.4.5:
     resolution: {integrity: sha512-oLLC2+YvQUfAa+vxoufE/yc1icb87M9iXIRqAoR/2EhE/8cb3SF/+Gi0c2By1B+5Vz2e2vQtUvHiu1+63Znh+w==}
 
-  marked@18.3.0:
-    resolution: {integrity: sha512-ed8zmPXlBb3UfGXN5iHMQyMhFpdqLgoV5umUXx/Q1R+FW3q8VpqpyoKUwlENL9appo2UMvNLURDVaT3AMOryGA==}
+  marked@18.4.0:
+    resolution: {integrity: sha512-evbvoaiBPFO2lk2kSkIbrwjPMuX/HjKyefPdZbtwccsJWY91xlLF/SzB5hRsAOwStztmKC09i+IGsUcTYMt//A==}
     engines: {node: '>= 20'}
     hasBin: true
-
-  markerjs2@2.32.7:
-    resolution: {integrity: sha512-HeFRZjmc43DOG3lSQp92z49cq2oCYpYn2pX++SkJAW1Dij4xJtRquVRf+cXeSZQWDX3ufns1Ry/bGk+zveP7rA==}
 
   mrmime@2.0.1:
     resolution: {integrity: sha512-Y3wQdFg2Va6etvQ5I82yUhGdsKrcYox6p7FfL1LbK2J4V01F9TGlepTIhnK24t7koZibmg82KGglhA1XK5IsLQ==}
@@ -1892,7 +1889,7 @@ packages:
 
 snapshots:
 
-  '@amcharts/amcharts5@5.24.1':
+  '@amcharts/amcharts5@5.25.0':
     dependencies:
       '@types/d3-chord': 3.0.6
       '@types/d3-force': 3.0.10
@@ -1912,37 +1909,36 @@ snapshots:
       d3-shape: 3.2.1
       d3-voronoi-treemap: 1.1.2
       flatpickr: 4.6.13
-      markerjs2: 2.32.7
       pdfmake: 0.3.15
       polylabel: 1.1.0
       seedrandom: 3.0.5
       svg-arc-to-cubic-bezier: 3.2.0
       tslib: 2.9.1
 
-  '@arcgis/common-components@6.0.0-next.55(@arcgis/core@6.0.0-next.55)(@esri/calcite-components@5.2.1(luxon@3.7.2))':
+  '@arcgis/common-components@6.0.0-next.56(@arcgis/core@6.0.0-next.56)(@esri/calcite-components@5.2.2(luxon@3.7.2))':
     dependencies:
-      '@arcgis/core': 6.0.0-next.55
-      '@arcgis/lumina': 6.0.0-next.55(lit@3.3.3)
-      '@arcgis/lumina-toolkit': 6.0.0-next.55(@arcgis/core@6.0.0-next.55)(@arcgis/lumina@6.0.0-next.55(lit@3.3.3))
-      '@arcgis/toolkit': 6.0.0-next.55
+      '@arcgis/core': 6.0.0-next.56
+      '@arcgis/lumina': 6.0.0-next.56(lit@3.3.3)
+      '@arcgis/lumina-toolkit': 6.0.0-next.56(@arcgis/core@6.0.0-next.56)(@arcgis/lumina@6.0.0-next.56(lit@3.3.3))
+      '@arcgis/toolkit': 6.0.0-next.56
       '@esri/arcgis-html-sanitizer': 4.2.0
-      '@esri/calcite-components': 5.2.1(luxon@3.7.2)
+      '@esri/calcite-components': 5.2.2(luxon@3.7.2)
       '@lit/task': 1.0.3
       lit: 3.3.3
       tslib: 2.9.1
     transitivePeerDependencies:
       - '@lit/context'
 
-  '@arcgis/core@6.0.0-next.55':
+  '@arcgis/core@6.0.0-next.56':
     dependencies:
-      '@amcharts/amcharts5': 5.24.1
-      '@arcgis/toolkit': 6.0.0-next.55
+      '@amcharts/amcharts5': 5.25.0
+      '@arcgis/toolkit': 6.0.0-next.56
       '@esri/arcgis-html-sanitizer': 4.2.0
-      '@esri/calcite-components': 5.2.1(luxon@3.7.2)
+      '@esri/calcite-components': 5.2.2(luxon@3.7.2)
       '@vaadin/grid': 25.3.7
       '@zip.js/zip.js': 2.25.1
       luxon: 3.7.2
-      marked: 18.3.0
+      marked: 18.4.0
       tslib: 2.9.1
     transitivePeerDependencies:
       - '@lit/context'
@@ -1951,46 +1947,46 @@ snapshots:
       - dayjs
       - moment-timezone
 
-  '@arcgis/lumina-toolkit@6.0.0-next.55(@arcgis/core@6.0.0-next.55)(@arcgis/lumina@6.0.0-next.55(lit@3.3.3))':
+  '@arcgis/lumina-toolkit@6.0.0-next.56(@arcgis/core@6.0.0-next.56)(@arcgis/lumina@6.0.0-next.56(lit@3.3.3))':
     dependencies:
-      '@arcgis/core': 6.0.0-next.55
-      '@arcgis/lumina': 6.0.0-next.55(lit@3.3.3)
+      '@arcgis/core': 6.0.0-next.56
+      '@arcgis/lumina': 6.0.0-next.56(lit@3.3.3)
       tslib: 2.9.1
 
-  '@arcgis/lumina@5.2.9(lit@3.3.3)':
+  '@arcgis/lumina@5.2.11(lit@3.3.3)':
     dependencies:
-      '@arcgis/toolkit': 5.2.9
+      '@arcgis/toolkit': 5.2.11
       csstype: 3.2.4
       lit: 3.3.3
       tslib: 2.9.1
 
-  '@arcgis/lumina@6.0.0-next.55(lit@3.3.3)':
+  '@arcgis/lumina@6.0.0-next.56(lit@3.3.3)':
     dependencies:
-      '@arcgis/toolkit': 6.0.0-next.55
+      '@arcgis/toolkit': 6.0.0-next.56
       csstype: 3.2.4
       lit: 3.3.3
       tslib: 2.9.1
 
-  '@arcgis/map-components@6.0.0-next.55(@arcgis/core@6.0.0-next.55)(@esri/calcite-components@5.2.1(luxon@3.7.2))':
+  '@arcgis/map-components@6.0.0-next.56(@arcgis/core@6.0.0-next.56)(@esri/calcite-components@5.2.2(luxon@3.7.2))':
     dependencies:
-      '@amcharts/amcharts5': 5.24.1
-      '@arcgis/common-components': 6.0.0-next.55(@arcgis/core@6.0.0-next.55)(@esri/calcite-components@5.2.1(luxon@3.7.2))
-      '@arcgis/core': 6.0.0-next.55
-      '@arcgis/lumina': 6.0.0-next.55(lit@3.3.3)
-      '@arcgis/lumina-toolkit': 6.0.0-next.55(@arcgis/core@6.0.0-next.55)(@arcgis/lumina@6.0.0-next.55(lit@3.3.3))
-      '@arcgis/toolkit': 6.0.0-next.55
-      '@esri/calcite-components': 5.2.1(luxon@3.7.2)
+      '@amcharts/amcharts5': 5.25.0
+      '@arcgis/common-components': 6.0.0-next.56(@arcgis/core@6.0.0-next.56)(@esri/calcite-components@5.2.2(luxon@3.7.2))
+      '@arcgis/core': 6.0.0-next.56
+      '@arcgis/lumina': 6.0.0-next.56(lit@3.3.3)
+      '@arcgis/lumina-toolkit': 6.0.0-next.56(@arcgis/core@6.0.0-next.56)(@arcgis/lumina@6.0.0-next.56(lit@3.3.3))
+      '@arcgis/toolkit': 6.0.0-next.56
+      '@esri/calcite-components': 5.2.2(luxon@3.7.2)
       es-toolkit: 1.53.2
       lit: 3.3.3
       tslib: 2.9.1
     transitivePeerDependencies:
       - '@lit/context'
 
-  '@arcgis/toolkit@5.2.9':
+  '@arcgis/toolkit@5.2.11':
     dependencies:
       tslib: 2.9.1
 
-  '@arcgis/toolkit@6.0.0-next.55':
+  '@arcgis/toolkit@6.0.0-next.56':
     dependencies:
       tslib: 2.9.1
 
@@ -2010,10 +2006,10 @@ snapshots:
     dependencies:
       xss: 1.0.13
 
-  '@esri/calcite-components@5.2.1(luxon@3.7.2)':
+  '@esri/calcite-components@5.2.2(luxon@3.7.2)':
     dependencies:
-      '@arcgis/lumina': 5.2.9(lit@3.3.3)
-      '@arcgis/toolkit': 5.2.9
+      '@arcgis/lumina': 5.2.11(lit@3.3.3)
+      '@arcgis/toolkit': 5.2.11
       '@esri/calcite-design-tokens': 4.2.0
       '@esri/calcite-ui-icons': 4.6.0
       '@floating-ui/dom': 1.8.0
@@ -2547,7 +2543,7 @@ snapshots:
     dependencies:
       '@vitest/utils': 5.1.1
       fflate: 0.8.3
-      flatted: 3.5.0
+      flatted: 3.5.1
       pathe: 2.0.3
       sirv: 3.0.2
       tinyrainbow: 3.2.0
@@ -2801,7 +2797,7 @@ snapshots:
 
   flatpickr@4.6.13: {}
 
-  flatted@3.5.0: {}
+  flatted@3.5.1: {}
 
   focus-trap@8.2.6:
     dependencies:
@@ -2910,9 +2906,7 @@ snapshots:
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  marked@18.3.0: {}
-
-  markerjs2@2.32.7: {}
+  marked@18.4.0: {}
 
   mrmime@2.0.1: {}
 
