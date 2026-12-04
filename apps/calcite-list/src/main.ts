@@ -69,8 +69,32 @@ tableContainer.append(stateTable);
 statePanel.append(stateHeading, stateNote, stateSummary, lastChange, emptyState, tableContainer);
 
 const itemsByValue = new Map<string, ListItemData>();
+const itemsByList = new WeakMap<HTMLCalciteListElement, ListItemData[]>();
 const list = createList(listState.items, "root", listState.label);
 list.filterEnabled = true;
+list.addEventListener("calciteListOrderChange", (event) => {
+  const { fromEl, toEl } = event.detail;
+  if (fromEl !== toEl) {
+    throw new Error("Moving items between lists is not supported");
+  }
+  const items = itemsByList.get(fromEl);
+  if (!items) {
+    throw new Error("Unknown list in reorder event");
+  }
+  const reordered = Array.from(
+    fromEl.querySelectorAll<HTMLCalciteListItemElement>(":scope > calcite-list-item"),
+    (element) => {
+      const item = itemsByValue.get(element.value);
+      if (!item || !items.includes(item)) {
+        throw new Error(`Unknown list item: ${element.value}`);
+      }
+      return item;
+    },
+  );
+  items.splice(0, items.length, ...reordered);
+  listState.lastChange = `Reordered ${fromEl.label}.`;
+  renderState();
+});
 list.addEventListener("calciteListChange", () => {
   for (const element of list.querySelectorAll("calcite-list-item")) {
     const data = itemsByValue.get(element.value);
@@ -164,27 +188,8 @@ function createList(items: ListItemData[], group: string, label: string): HTMLCa
   list.displayMode = "nested";
   list.dragEnabled = true;
   list.selectionMode = "multiple";
+  itemsByList.set(list, items);
   list.append(...items.map((item) => createListItem(item)));
-  list.addEventListener("calciteListOrderChange", (event) => {
-    if (event.target !== list) {
-      return;
-    }
-
-    const itemsByValue = new Map(items.map((item) => [item.value, item]));
-    const reordered = Array.from(
-      list.querySelectorAll<HTMLCalciteListItemElement>(":scope > calcite-list-item"),
-      (element) => {
-        const item = itemsByValue.get(element.value);
-        if (!item) {
-          throw new Error(`Unknown list item: ${element.value}`);
-        }
-        return item;
-      },
-    );
-    items.splice(0, items.length, ...reordered);
-    listState.lastChange = `Reordered ${label}.`;
-    renderState();
-  });
   return list;
 }
 
