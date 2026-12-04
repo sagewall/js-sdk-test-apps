@@ -66,6 +66,13 @@ vp run ready
 vp test
 ```
 
+- Run the Calcite list browser tests (install Chromium once first):
+
+```bash
+vp exec --filter calcite-list playwright install chromium
+vp run --no-cache calcite-list#test:browser
+```
+
 - Build the monorepo:
 
 ```bash
