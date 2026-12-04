@@ -6,6 +6,9 @@
   "scripts": {
     "build:pages": "node scripts/build-pages.mjs",
     "dev": "vp run website#dev",
+    "calcite-list:build": "vp run calcite-list#build",
+    "calcite-list:dev": "vp run calcite-list#dev",
+    "calcite-list:preview": "vp run calcite-list#preview",
     "layer-list:build": "vp run layer-list#build",
     "layer-list:dev": "vp run layer-list#dev",
     "layer-list:preview": "vp run layer-list#preview",

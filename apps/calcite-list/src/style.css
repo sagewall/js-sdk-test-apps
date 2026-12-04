@@ -1,0 +1,93 @@
+/* Lightning CSS turns Calcite's light-dark() colors into invalid concatenated values.
+https://github.com/parcel-bundler/lightningcss/issues/1196
+*/
+:root {
+  color-scheme: light dark;
+}
+
+body {
+  margin: 0;
+  background: var(--calcite-color-background);
+  color: var(--calcite-color-text-1);
+  font-family: var(--calcite-font-family);
+}
+
+main {
+  box-sizing: border-box;
+  margin-inline: auto;
+  max-width: 1400px;
+  padding: 24px;
+}
+
+h1 {
+  margin-block: 0 8px;
+}
+
+p {
+  margin-block: 0 24px;
+  color: var(--calcite-color-text-2);
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  align-items: start;
+  gap: 24px;
+}
+
+.state-panel {
+  position: sticky;
+  top: 16px;
+  padding: 16px;
+  border: 1px solid var(--calcite-color-border-2);
+  background: var(--calcite-color-foreground-1);
+  font-size: 13px;
+}
+
+.state-panel h2 {
+  margin-block: 0 12px;
+  font-size: 18px;
+}
+
+.state-panel p {
+  margin-block: 0 12px;
+}
+
+.state-table-container {
+  max-height: 320px;
+  overflow: auto;
+}
+
+.state-panel table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.state-panel th,
+.state-panel td {
+  padding: 6px;
+  border-bottom: 1px solid var(--calcite-color-border-3);
+  text-align: start;
+}
+
+.state-panel th {
+  position: sticky;
+  top: 0;
+  background: var(--calcite-color-foreground-1);
+}
+
+.position-changed td:nth-child(2) {
+  color: var(--calcite-color-brand);
+  font-weight: bold;
+}
+
+@media (max-width: 900px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .state-panel {
+    position: static;
+    grid-row: 1;
+  }
+}
