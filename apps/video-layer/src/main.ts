@@ -122,6 +122,7 @@ const operationalDataVisibleSwitch = document.querySelector<HTMLCalciteSwitchEle
 )!;
 const saveAsButton = document.querySelector<HTMLCalciteButtonElement>("#save-as-button")!;
 const saveButton = document.querySelector<HTMLCalciteButtonElement>("#save-button")!;
+const screenshotButton = document.querySelector<HTMLCalciteButtonElement>("#screenshot-button")!;
 const telemetryColorPicker =
   document.querySelector<HTMLCalciteColorPickerElement>("#telemetry-color-picker")!;
 const telemetrySymbolPanel =
@@ -133,6 +134,8 @@ const viewElement = document.querySelector<ArcgisMap>("arcgis-map")!;
 const videoPlayerElement = document.querySelector<ArcgisVideoPlayer>("arcgis-video-player")!;
 
 await init();
+
+screenshotButton.disabled = false;
 
 addPortalLayersButton.addEventListener("click", () => addPortalLayers(config.portalUrl));
 
@@ -232,6 +235,22 @@ saveAsButton.addEventListener("click", async () => {
   state.webMap.portalItem = result;
   saveButton.disabled = false;
   console.log("Save As result:", result.id, result);
+});
+
+screenshotButton.addEventListener("click", async () => {
+  screenshotButton.disabled = true;
+  try {
+    const screenshot = await videoPlayerElement.takeScreenshot({ format: "png" });
+    const link = document.createElement("a");
+    link.href = screenshot.dataUrl;
+    link.download = "video-screenshot.png";
+    link.click();
+  } catch (error) {
+    console.error("Error taking video screenshot", error);
+    alert("Unable to take a video screenshot. Check that the video is ready and try again.");
+  } finally {
+    screenshotButton.disabled = false;
+  }
 });
 
 telemetryColorPicker.addEventListener("calciteColorPickerInput", () => {
