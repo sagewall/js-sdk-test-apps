@@ -507,7 +507,6 @@ async function listItemCreatedFunction(event: { item: Item }) {
       layer.type !== "catalog-footprint" &&
       layer.type !== "knowledge-graph-sublayer" &&
       layer.type !== "sublayer" &&
-      layer.type !== "subtype-group" &&
       layer.type !== "subtype-sublayer"
     ) {
       item.actionsSections.getItemAt(0)?.push(
