@@ -10,6 +10,7 @@ interface ListItemData {
   description: string;
   value: string;
   favorite: boolean;
+  selected: boolean;
   children: ListItemData[];
 }
 
@@ -43,7 +44,7 @@ const stateHeading = document.createElement("h2");
 stateHeading.textContent = "Live state";
 const stateNote = document.createElement("p");
 stateNote.textContent =
-  "Only moved items and favorites are shown. In memory only; reload resets state.";
+  "Only moved, favorite, or selected items are shown. In memory only; reload resets state.";
 const stateSummary = document.createElement("p");
 const lastChange = document.createElement("p");
 lastChange.setAttribute("role", "status");
@@ -51,11 +52,11 @@ const tableContainer = document.createElement("div");
 tableContainer.className = "state-table-container";
 tableContainer.tabIndex = 0;
 tableContainer.setAttribute("role", "region");
-tableContainer.setAttribute("aria-label", "Item positions and favorites");
+tableContainer.setAttribute("aria-label", "Item positions, favorites, and selection");
 const stateTable = document.createElement("table");
 const tableHead = stateTable.createTHead();
 const headerRow = tableHead.insertRow();
-for (const label of ["Original item", "Current position", "Favorite"]) {
+for (const label of ["Original item", "Current position", "Favorite", "Selected"]) {
   const header = document.createElement("th");
   header.scope = "col";
   header.textContent = label;
@@ -63,12 +64,24 @@ for (const label of ["Original item", "Current position", "Favorite"]) {
 }
 const tableBody = stateTable.createTBody();
 const emptyState = document.createElement("p");
-emptyState.textContent = "No moved items or favorites yet.";
+emptyState.textContent = "No moved, favorite, or selected items yet.";
 tableContainer.append(stateTable);
 statePanel.append(stateHeading, stateNote, stateSummary, lastChange, emptyState, tableContainer);
 
+const itemsByValue = new Map<string, ListItemData>();
 const list = createList(listState.items, "root", listState.label);
 list.filterEnabled = true;
+list.addEventListener("calciteListChange", () => {
+  for (const element of list.querySelectorAll("calcite-list-item")) {
+    const data = itemsByValue.get(element.value);
+    if (!data) {
+      throw new Error(`Unknown list item: ${element.value}`);
+    }
+    data.selected = element.selected;
+  }
+  listState.lastChange = "Selection changed.";
+  renderState();
+});
 
 workspace.append(list, statePanel);
 main.append(heading, summary, workspace);
@@ -78,6 +91,7 @@ renderState();
 function renderState(): void {
   const rows = document.createDocumentFragment();
   let favorites = 0;
+  let selected = 0;
   let moved = 0;
 
   function visit(items: ListItemData[], parentPath = ""): void {
@@ -85,11 +99,17 @@ function renderState(): void {
       const path = parentPath ? `${parentPath}.${index + 1}` : `${index + 1}`;
       const positionChanged = item.label !== `Item ${path}`;
       favorites += Number(item.favorite);
+      selected += Number(item.selected);
       moved += Number(positionChanged);
-      if (positionChanged || item.favorite) {
+      if (positionChanged || item.favorite || item.selected) {
         const row = document.createElement("tr");
         row.classList.toggle("position-changed", positionChanged);
-        for (const value of [item.label, path, item.favorite ? "Yes" : "No"]) {
+        for (const value of [
+          item.label,
+          path,
+          item.favorite ? "Yes" : "No",
+          item.selected ? "Yes" : "No",
+        ]) {
           const cell = row.insertCell();
           cell.textContent = value;
         }
@@ -103,7 +123,7 @@ function renderState(): void {
   emptyState.hidden = rows.hasChildNodes();
   tableContainer.hidden = !rows.hasChildNodes();
   tableBody.replaceChildren(rows);
-  stateSummary.textContent = `${itemCount} items | ${favorites} favorites | ${moved} positions changed`;
+  stateSummary.textContent = `${itemCount} items | ${favorites} favorites | ${selected} selected | ${moved} positions changed`;
   lastChange.textContent = listState.lastChange;
 }
 
@@ -124,6 +144,7 @@ function createItems(): ListItemData[] {
       description: `Original position: ${position} | Parent: ${parent.path ? `Item ${parent.path}` : "root list"} | Level: ${depth}`,
       value: `item-${index + 1}`,
       favorite: false,
+      selected: false,
       children: [],
     };
     parent.children.push(item);
@@ -168,10 +189,12 @@ function createList(items: ListItemData[], group: string, label: string): HTMLCa
 }
 
 function createListItem(data: ListItemData): HTMLCalciteListItemElement {
+  itemsByValue.set(data.value, data);
   const item = document.createElement("calcite-list-item");
   item.label = data.children.length ? `${data.label} (group)` : data.label;
   item.value = data.value;
   item.description = data.description;
+  item.selected = data.selected;
   item.expanded = true;
 
   const actionMenu = document.createElement("calcite-action-menu");
