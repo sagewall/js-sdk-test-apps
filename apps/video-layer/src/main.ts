@@ -117,6 +117,9 @@ const frameOpacitySlider =
   document.querySelector<HTMLCalciteSliderElement>("#frame-opacity-slider")!;
 const layerListElement = document.querySelector<ArcgisLayerList>("arcgis-layer-list")!;
 const opacitySlider = document.querySelector<HTMLCalciteSliderElement>("#opacity-slider")!;
+const operationalDataVisibleSwitch = document.querySelector<HTMLCalciteSwitchElement>(
+  "#operational-data-visible-switch",
+)!;
 const saveAsButton = document.querySelector<HTMLCalciteButtonElement>("#save-as-button")!;
 const saveButton = document.querySelector<HTMLCalciteButtonElement>("#save-button")!;
 const telemetryColorPicker =
@@ -204,6 +207,10 @@ layerListElement.addEventListener("arcgisTriggerAction", (event) => {
 
 opacitySlider.addEventListener("calciteSliderInput", () => {
   updateOpacity(opacitySlider.value);
+});
+
+operationalDataVisibleSwitch.addEventListener("calciteSwitchChange", () => {
+  videoPlayerElement.operationalDataVisible = operationalDataVisibleSwitch.checked;
 });
 
 saveButton.addEventListener("click", async () => {

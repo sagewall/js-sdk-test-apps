@@ -109,6 +109,14 @@
         <arcgis-expand expand-tooltip="Editor" slot="top-left">
           <arcgis-editor></arcgis-editor>
         </arcgis-expand>
+        <arcgis-expand expand-icon="layers" expand-tooltip="Operational Data" slot="top-left">
+          <calcite-block expanded heading="Operational Data">
+            <calcite-label
+              >Operational Data Visible
+              <calcite-switch checked id="operational-data-visible-switch"></calcite-switch>
+            </calcite-label>
+          </calcite-block>
+        </arcgis-expand>
         <arcgis-expand expand-tooltip="Video Player" expanded slot="top-right">
           <arcgis-video-player operational-data-visible></arcgis-video-player>
         </arcgis-expand>
