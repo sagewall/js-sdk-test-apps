@@ -3,16 +3,9 @@ import "@esri/calcite-components/components/calcite-action-menu";
 import "@esri/calcite-components/components/calcite-list";
 import "@esri/calcite-components/components/calcite-list-item";
 import "@esri/calcite-components/main.css";
+import type { ListItemData } from "./list-state";
+import { getStateSummary, syncItemOrder, syncSelection } from "./list-state";
 import "./style.css";
-
-interface ListItemData {
-  label: string;
-  description: string;
-  value: string;
-  favorite: boolean;
-  selected: boolean;
-  children: ListItemData[];
-}
 
 const itemCount = 200;
 const maxDepth = 4;
@@ -81,28 +74,16 @@ list.addEventListener("calciteListOrderChange", (event) => {
   if (!items) {
     throw new Error("Unknown list in reorder event");
   }
-  const reordered = Array.from(
+  const values = Array.from(
     fromEl.querySelectorAll<HTMLCalciteListItemElement>(":scope > calcite-list-item"),
-    (element) => {
-      const item = itemsByValue.get(element.value);
-      if (!item || !items.includes(item)) {
-        throw new Error(`Unknown list item: ${element.value}`);
-      }
-      return item;
-    },
+    (element) => element.value,
   );
-  items.splice(0, items.length, ...reordered);
+  syncItemOrder(items, values);
   listState.lastChange = `Reordered ${fromEl.label}.`;
   renderState();
 });
 list.addEventListener("calciteListChange", () => {
-  for (const element of list.querySelectorAll("calcite-list-item")) {
-    const data = itemsByValue.get(element.value);
-    if (!data) {
-      throw new Error(`Unknown list item: ${element.value}`);
-    }
-    data.selected = element.selected;
-  }
+  syncSelection(itemsByValue, list.querySelectorAll("calcite-list-item"));
   listState.lastChange = "Selection changed.";
   renderState();
 });
@@ -113,40 +94,26 @@ app.append(main);
 renderState();
 
 function renderState(): void {
-  const rows = document.createDocumentFragment();
-  let favorites = 0;
-  let selected = 0;
-  let moved = 0;
-
-  function visit(items: ListItemData[], parentPath = ""): void {
-    items.forEach((item, index) => {
-      const path = parentPath ? `${parentPath}.${index + 1}` : `${index + 1}`;
-      const positionChanged = item.label !== `Item ${path}`;
-      favorites += Number(item.favorite);
-      selected += Number(item.selected);
-      moved += Number(positionChanged);
-      if (positionChanged || item.favorite || item.selected) {
-        const row = document.createElement("tr");
-        row.classList.toggle("position-changed", positionChanged);
-        for (const value of [
-          item.label,
-          path,
-          item.favorite ? "Yes" : "No",
-          item.selected ? "Yes" : "No",
-        ]) {
-          const cell = row.insertCell();
-          cell.textContent = value;
-        }
-        rows.append(row);
-      }
-      visit(item.children, path);
-    });
+  const { rows, favorites, selected, moved } = getStateSummary(listState.items);
+  const fragment = document.createDocumentFragment();
+  for (const { item, path, positionChanged } of rows) {
+    const row = document.createElement("tr");
+    row.classList.toggle("position-changed", positionChanged);
+    for (const value of [
+      item.label,
+      path,
+      item.favorite ? "Yes" : "No",
+      item.selected ? "Yes" : "No",
+    ]) {
+      const cell = row.insertCell();
+      cell.textContent = value;
+    }
+    fragment.append(row);
   }
 
-  visit(listState.items);
-  emptyState.hidden = rows.hasChildNodes();
-  tableContainer.hidden = !rows.hasChildNodes();
-  tableBody.replaceChildren(rows);
+  emptyState.hidden = rows.length > 0;
+  tableContainer.hidden = rows.length === 0;
+  tableBody.replaceChildren(fragment);
   stateSummary.textContent = `${itemCount} items | ${favorites} favorites | ${selected} selected | ${moved} positions changed`;
   lastChange.textContent = listState.lastChange;
 }
@@ -167,6 +134,7 @@ function createItems(): ListItemData[] {
       label: `Item ${path}`,
       description: `Original position: ${position} | Parent: ${parent.path ? `Item ${parent.path}` : "root list"} | Level: ${depth}`,
       value: `item-${index + 1}`,
+      originalPath: path,
       favorite: false,
       selected: false,
       children: [],
