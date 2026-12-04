@@ -90,6 +90,25 @@ visibilityAppearanceSwitch.addEventListener("calciteSwitchChange", (event) => {
 visibilityAppearanceSwitchLabel.appendChild(visibilityAppearanceSwitch);
 optionsPanel.appendChild(visibilityAppearanceSwitchLabel);
 
+const dragEnabledSwitchLabel = document.createElement("calcite-label");
+dragEnabledSwitchLabel.id = "drag-enabled-switch-label";
+dragEnabledSwitchLabel.layout = "inline";
+dragEnabledSwitchLabel.textContent = "Enable drag and drop";
+
+const dragEnabledSwitch = document.createElement("calcite-switch");
+dragEnabledSwitch.addEventListener("calciteSwitchChange", (event) => {
+  const { target } = event;
+
+  if (target.checked) {
+    layerListElement.dragEnabled = true;
+  } else {
+    layerListElement.dragEnabled = false;
+  }
+});
+
+dragEnabledSwitchLabel.appendChild(dragEnabledSwitch);
+optionsPanel.appendChild(dragEnabledSwitchLabel);
+
 const addCatalogLayerButton = document.createElement("calcite-button");
 addCatalogLayerButton.textContent = "Add catalog layer";
 addCatalogLayerButton.addEventListener("click", () => {
@@ -174,7 +193,6 @@ viewElement.appendChild(optionsPanel);
 
 await layerListElement.componentOnReady();
 
-layerListElement.dragEnabled = true;
 layerListElement.filterPlaceholder = "Filter layers";
 layerListElement.knowledgeGraphOptions = {
   filterPlaceholder: "Filter tables",
