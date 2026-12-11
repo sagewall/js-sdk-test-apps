@@ -102,6 +102,27 @@
         </calcite-panel>
 
         <calcite-panel closable closed heading="Edit media" id="edit-media-panel">
+          <calcite-notice closable icon kind="info" open>
+            <div slot="title">How to edit media</div>
+            <div slot="message">
+              <p>
+                Use Transform to move, resize, or rotate the image. Use Edit Control Points to drag
+                points on the map or edit their coordinates below.
+              </p>
+              <p>With the map focused, use these shortcuts:</p>
+              <ul>
+                <li><kbd>Shift</kbd> + arrow keys: move the image or active control point.</li>
+                <li>
+                  <kbd>Alt (Option on Mac)</kbd>: temporarily switch between editing source and map
+                  points.
+                </li>
+                <li><kbd>T</kbd>: toggle image transparency.</li>
+                <li><kbd>Z</kbd> / <kbd>R</kbd>: undo / redo map edits.</li>
+              </ul>
+              Use the buttons below to undo or redo coordinate edits.
+            </div>
+          </calcite-notice>
+
           <calcite-segmented-control
             id="edit-media-tool-segmented-control"
             label-text="Tool"
