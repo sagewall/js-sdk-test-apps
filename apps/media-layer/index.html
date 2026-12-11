@@ -45,10 +45,21 @@
             <div slot="title">How to add media</div>
             <div slot="message">
               <ol>
-                <li>Optional: search for an approximate location to place your image.</li>
-                <li>Enter an image URL.</li>
-                <li>Click "Create layer" to add the media layer to the map.</li>
+                <li>Optionally, search for a location to place your image.</li>
+                <li>
+                  Choose a local image, drop one onto the map, or enter an image URL and click "Add
+                  from URL".
+                </li>
+                <li>Select the new layer in the layer list at the bottom left of the map.</li>
+                <li>
+                  Click "Edit media" and use "Transform" or "Edit Control Points" to position the
+                  image.
+                </li>
+                <li>Use the layer's options menu to zoom to, reposition, or remove it.</li>
               </ol>
+              Images are placed at the current map extent, not automatically georeferenced. Saving
+              the WebMap uploads local images as map resources; image URLs remain external
+              references.
             </div>
           </calcite-notice>
 
@@ -59,18 +70,34 @@
             reference-element="media-layer-map"
           ></arcgis-search>
 
+          <div class="media-source-label">
+            <strong>Local image</strong>
+            <p>Choose a file or drop it onto the map while this panel is open.</p>
+          </div>
+          <calcite-button id="choose-media-file" icon-start="upload" width="full">
+            Choose local image
+          </calcite-button>
+          <input id="media-file-input" type="file" accept="image/*" hidden />
+
+          <div class="media-source-separator">or</div>
+
           <calcite-input-text
             id="new-media-url"
-            label-text="Media URL"
+            label-text="Image URL"
             placeholder="https://example.com/image.png"
           >
           </calcite-input-text>
+
+          <calcite-notice id="add-media-error" icon kind="danger" aria-live="polite">
+            <div slot="title">Unable to add image</div>
+            <div id="add-media-error-message" slot="message"></div>
+          </calcite-notice>
 
           <div class="add-layer-actions">
             <calcite-button appearance="outline" id="cancel-add-media-layer">
               Cancel
             </calcite-button>
-            <calcite-button disabled id="create-media-layer"> Create layer </calcite-button>
+            <calcite-button disabled id="create-media-layer"> Add from URL </calcite-button>
           </div>
         </calcite-panel>
 

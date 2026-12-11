@@ -84,8 +84,12 @@ type ToolType = "transform" | "reshape";
 
 const addMediaLayerPanel =
   document.querySelector<HTMLCalcitePanelElement>("#add-media-layer-panel")!;
+const addMediaError = document.querySelector<HTMLCalciteNoticeElement>("#add-media-error")!;
+const addMediaErrorMessage = document.querySelector<HTMLDivElement>("#add-media-error-message")!;
 const cancelAddMediaLayerButton =
   document.querySelector<HTMLCalciteButtonElement>("#cancel-add-media-layer")!;
+const chooseMediaFileButton =
+  document.querySelector<HTMLCalciteButtonElement>("#choose-media-file")!;
 const createMediaLayerButton =
   document.querySelector<HTMLCalciteButtonElement>("#create-media-layer")!;
 const editMediaPanel = document.querySelector<HTMLCalcitePanelElement>("#edit-media-panel")!;
@@ -100,6 +104,7 @@ const locationSearch = document.querySelector<ArcgisSearch>("#media-location-sea
 const mapControlPointsGrid = document.querySelector<HTMLDivElement>("#map-control-points-grid")!;
 const mapElement = document.querySelector<ArcgisMap>("arcgis-map")!;
 const mapPointsSection = document.querySelector<HTMLCalciteBlockElement>("#map-points-section")!;
+const mediaFileInput = document.querySelector<HTMLInputElement>("#media-file-input")!;
 const mediaUrlInput = document.querySelector<HTMLCalciteInputTextElement>("#new-media-url")!;
 const reshapePointControls = document.querySelector<HTMLDivElement>("#reshape-point-controls")!;
 const redoControlPointEditsButton = document.querySelector<HTMLCalciteButtonElement>(
@@ -160,7 +165,9 @@ let controlPointRedoStack: ControlPointsSnapshot[] = [];
 let controlPointsWatchHandle: ReturnType<typeof reactiveUtils.watch> | null = null;
 let controlPointUndoStack: ControlPointsSnapshot[] = [];
 let isApplyingControlPointHistory = false;
+let activeMediaLoad: AbortController | null = null;
 let mediaLayerCount = 0;
+const mediaObjectUrls = new WeakMap<MediaLayer, string>();
 
 // ------------------------------
 // Initial app setup
@@ -212,45 +219,47 @@ cancelAddMediaLayerButton.addEventListener("click", () => {
   void setInteractiveLayer(null);
 });
 
-createMediaLayerButton.addEventListener("click", async () => {
+chooseMediaFileButton.addEventListener("click", () => mediaFileInput.click());
+mediaFileInput.addEventListener("change", () => {
+  const files = Array.from(mediaFileInput.files ?? []);
+  mediaFileInput.value = "";
+  if (files.length) void addMediaFiles(files);
+});
+
+createMediaLayerButton.addEventListener("click", () => {
   const mediaUrl = mediaUrlInput.value.trim();
-  if (!mediaUrl) {
+  if (mediaUrl) void addMedia(mediaUrl);
+});
+
+mapElement.addEventListener("dragover", (event) => {
+  if (
+    addMediaLayerPanel.closed ||
+    shellPanelEnd.collapsed ||
+    !event.dataTransfer?.types.includes("Files")
+  )
+    return;
+  event.preventDefault();
+  event.dataTransfer.dropEffect = activeMediaLoad ? "none" : "copy";
+});
+
+mapElement.addEventListener("drop", (event) => {
+  if (
+    addMediaLayerPanel.closed ||
+    shellPanelEnd.collapsed ||
+    !event.dataTransfer?.types.includes("Files")
+  )
+    return;
+  event.preventDefault();
+  if (activeMediaLoad) {
+    showAddMediaError("Wait for the current image to finish loading.");
     return;
   }
-
-  createMediaLayerButton.loading = true;
-
-  try {
-    const imageElement = new ImageElement({
-      image: mediaUrl,
-    });
-
-    const georeference = await createDefaultControlPointsGeoreference(
-      imageElement,
-      getVisibleExtent().expand(EXTENT_EXPAND_FACTOR),
-    );
-
-    imageElement.georeference = georeference;
-
-    const layer = new MediaLayer({
-      source: imageElement,
-      title: buildMediaLayerTitle(mediaUrl),
-      opacity: 1,
-    });
-
-    webMap.layers.add(layer);
-    state.selectedMediaLayer = layer;
-    showEditMediaAction.disabled = false;
-
-    closeWorkspacePanels();
-    resetAddPanel();
-  } catch (error) {
-    console.error("Failed to add media layer:", error);
-  } finally {
-    createMediaLayerButton.loading = false;
-    createMediaLayerButton.disabled = mediaUrlInput.value.trim().length === 0;
-  }
+  void setInteractiveLayer(null);
+  void addMediaFiles(event.dataTransfer.files);
 });
+
+document.addEventListener("dragover", preventFileNavigation);
+document.addEventListener("drop", preventFileNavigation);
 
 editMediaPanel.addEventListener("calcitePanelClose", () => {
   closeWorkspacePanels();
@@ -353,7 +362,7 @@ layerListElement.addEventListener("arcgisTriggerAction", async (event) => {
 });
 
 mediaUrlInput.addEventListener("calciteInputTextInput", () => {
-  createMediaLayerButton.disabled = mediaUrlInput.value.trim().length === 0;
+  updateAddMediaControls();
 });
 
 redoControlPointEditsButton.addEventListener("click", () => {
@@ -452,6 +461,69 @@ undoControlPointEditsButton.addEventListener("click", () => {
 // ------------------------------
 // Functions
 // ------------------------------
+
+async function addMedia(source: string | File) {
+  if (activeMediaLoad) return;
+  const load = new AbortController();
+  activeMediaLoad = load;
+  addMediaError.open = false;
+  createMediaLayerButton.loading = typeof source === "string";
+  chooseMediaFileButton.loading = source instanceof File;
+  updateAddMediaControls();
+
+  let objectUrl: string | undefined;
+  try {
+    objectUrl = source instanceof File ? URL.createObjectURL(source) : undefined;
+    const imageElement = new ImageElement({
+      image: typeof source === "string" ? source : objectUrl,
+    });
+    load.signal.addEventListener("abort", () => imageElement.cancelLoad(), { once: true });
+    imageElement.georeference = await createDefaultControlPointsGeoreference(
+      imageElement,
+      getVisibleExtent().expand(EXTENT_EXPAND_FACTOR),
+    );
+    if (load.signal.aborted) return;
+
+    const layer = new MediaLayer({
+      source: imageElement,
+      title: buildMediaLayerTitle(
+        typeof source === "string" ? source : source.name,
+        source instanceof File,
+      ),
+      opacity: 1,
+    });
+
+    webMap.layers.add(layer);
+    if (objectUrl) {
+      mediaObjectUrls.set(layer, objectUrl);
+      objectUrl = undefined;
+    }
+    state.selectedMediaLayer = layer;
+    showEditMediaAction.disabled = false;
+
+    if (!addMediaLayerPanel.closed) closeWorkspacePanels();
+    resetAddPanel();
+  } catch (error) {
+    if (load.signal.aborted) return;
+    console.error("Failed to add media layer:", error);
+    const message = error instanceof Error ? error.message : String(error);
+    showAddMediaError(
+      source instanceof File ? `Could not load ${source.name}. ${message}` : message,
+    );
+  } finally {
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    if (activeMediaLoad === load) cancelMediaLoad();
+  }
+}
+
+async function addMediaFiles(files: File[] | FileList) {
+  if (activeMediaLoad) return;
+  if (files.length !== 1) {
+    showAddMediaError("Choose or drop exactly one image.");
+    return;
+  }
+  await addMedia(files[0]);
+}
 
 async function applyControlPointEdits() {
   const layer = state.selectedMediaLayer;
@@ -588,9 +660,11 @@ function areCoordinateSnapshotsEqual(
   return left.x === right.x && left.y === right.y;
 }
 
-function buildMediaLayerTitle(mediaUrl: string): string {
+function buildMediaLayerTitle(mediaUrl: string, isFile = false): string {
   mediaLayerCount += 1;
   const fallback = `Media Layer ${mediaLayerCount}`;
+
+  if (isFile) return `${fallback}: ${mediaUrl}`;
 
   try {
     const parsedUrl = new URL(mediaUrl);
@@ -600,6 +674,15 @@ function buildMediaLayerTitle(mediaUrl: string): string {
   } catch {
     return fallback;
   }
+}
+
+function cancelMediaLoad() {
+  if (!activeMediaLoad) return;
+  activeMediaLoad.abort();
+  activeMediaLoad = null;
+  createMediaLayerButton.loading = false;
+  chooseMediaFileButton.loading = false;
+  updateAddMediaControls();
 }
 
 function clearControlPointDisplay() {
@@ -617,6 +700,7 @@ function clearControlPointSection(section: ControlPointSection) {
 }
 
 function closeWorkspacePanels() {
+  cancelMediaLoad();
   workspaceActions.forEach((action) => {
     action.active = false;
   });
@@ -762,6 +846,52 @@ function getVisibleExtent() {
   return mapElement.visibleArea?.extent?.clone() ?? mapElement.view.extent.clone();
 }
 
+function preventFileNavigation(event: DragEvent) {
+  if (event.defaultPrevented || !event.dataTransfer?.types.includes("Files")) return;
+  event.preventDefault();
+  event.dataTransfer.dropEffect = "none";
+}
+
+function pushControlPointUndoSnapshot(snapshot: ControlPointsSnapshot) {
+  controlPointUndoStack.push(snapshot);
+
+  if (controlPointUndoStack.length > CONTROL_POINT_HISTORY_LIMIT) {
+    controlPointUndoStack.shift();
+  }
+}
+
+async function redoControlPointEdits() {
+  const layer = state.selectedMediaLayer;
+  if (!layer || !controlPointRedoStack.length) {
+    return;
+  }
+
+  const georeference = getControlPointsGeoreference(layer);
+  const controlPoints = georeference?.controlPoints;
+  if (!controlPoints?.length) {
+    resetControlPointHistory();
+    return;
+  }
+
+  const redoSnapshot = controlPointRedoStack.pop();
+  if (!redoSnapshot) {
+    return;
+  }
+
+  pushControlPointUndoSnapshot(getControlPointsSnapshot(controlPoints));
+
+  isApplyingControlPointHistory = true;
+
+  try {
+    applyControlPointsSnapshot(controlPoints, redoSnapshot);
+    await refreshInteractiveEditState(layer);
+  } finally {
+    isApplyingControlPointHistory = false;
+  }
+
+  updateControlPointHistoryButtons();
+}
+
 async function refreshInteractiveEditState(layer: MediaLayer) {
   await setInteractiveLayer(null);
   await setInteractiveLayer(layer);
@@ -782,6 +912,11 @@ function removeLayer(layer: MediaLayer) {
   }
 
   webMap.layers.remove(layer);
+  const objectUrl = mediaObjectUrls.get(layer);
+  if (objectUrl) {
+    URL.revokeObjectURL(objectUrl);
+    mediaObjectUrls.delete(layer);
+  }
 }
 
 function renderControlPointRows() {
@@ -828,8 +963,9 @@ async function repositionLayer(layer: MediaLayer) {
 
 function resetAddPanel() {
   mediaUrlInput.value = "";
+  addMediaError.open = false;
   locationSearch.clear();
-  createMediaLayerButton.disabled = true;
+  updateAddMediaControls();
 }
 
 function resetControlPointHistory() {
@@ -887,47 +1023,15 @@ function setSelectedTool(tool: ToolType) {
   reshapePointControls.hidden = tool !== "reshape";
 }
 
-function pushControlPointUndoSnapshot(snapshot: ControlPointsSnapshot) {
-  controlPointUndoStack.push(snapshot);
-
-  if (controlPointUndoStack.length > CONTROL_POINT_HISTORY_LIMIT) {
-    controlPointUndoStack.shift();
-  }
-}
-
-async function redoControlPointEdits() {
-  const layer = state.selectedMediaLayer;
-  if (!layer || !controlPointRedoStack.length) {
-    return;
-  }
-
-  const georeference = getControlPointsGeoreference(layer);
-  const controlPoints = georeference?.controlPoints;
-  if (!controlPoints?.length) {
-    resetControlPointHistory();
-    return;
-  }
-
-  const redoSnapshot = controlPointRedoStack.pop();
-  if (!redoSnapshot) {
-    return;
-  }
-
-  pushControlPointUndoSnapshot(getControlPointsSnapshot(controlPoints));
-
-  isApplyingControlPointHistory = true;
-
-  try {
-    applyControlPointsSnapshot(controlPoints, redoSnapshot);
-    await refreshInteractiveEditState(layer);
-  } finally {
-    isApplyingControlPointHistory = false;
-  }
-
-  updateControlPointHistoryButtons();
+function showAddMediaError(message: string) {
+  void setInteractiveLayer(null);
+  showPanel(showAddMediaLayerAction, addMediaLayerPanel);
+  addMediaErrorMessage.textContent = message;
+  addMediaError.open = true;
 }
 
 function showPanel(action: HTMLCalciteActionElement, panel: HTMLCalcitePanelElement) {
+  if (panel !== addMediaLayerPanel) cancelMediaLoad();
   workspaceActions.forEach((currentAction) => {
     currentAction.active = currentAction === action;
   });
@@ -1056,6 +1160,12 @@ async function undoControlPointEdits() {
   }
 
   updateControlPointHistoryButtons();
+}
+
+function updateAddMediaControls() {
+  chooseMediaFileButton.disabled = !!activeMediaLoad;
+  mediaUrlInput.disabled = !!activeMediaLoad;
+  createMediaLayerButton.disabled = !!activeMediaLoad || !mediaUrlInput.value.trim();
 }
 
 function updateControlPointDisplay(layer: MediaLayer) {
