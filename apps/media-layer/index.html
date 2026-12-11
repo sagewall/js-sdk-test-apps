@@ -50,16 +50,16 @@
                   Choose a local image, drop one onto the map, or enter an image URL and click "Add
                   from URL".
                 </li>
-                <li>Select the new layer in the layer list at the bottom left of the map.</li>
                 <li>
-                  Click "Edit media" and use "Transform" or "Edit Control Points" to position the
-                  image.
+                  After the image loads, it is selected in the Layer List and the Edit Media panel
+                  opens automatically. Use Transform or Edit Control Points to position it.
                 </li>
-                <li>Use the layer's options menu to zoom to, reposition, or remove it.</li>
+                <li>Select another media layer in the Layer List to edit that image instead.</li>
+                <li>Use a layer's options menu to zoom to, reposition, or remove it.</li>
               </ol>
-              Images are placed at the current map extent, not automatically georeferenced. Saving
-              the WebMap uploads local images as map resources; image URLs remain external
-              references.
+              New images are initially placed over the current map extent; use the edit controls to
+              align them precisely. Saving the WebMap uploads local images as map resources, while
+              image URLs remain external references.
             </div>
           </calcite-notice>
 
@@ -105,6 +105,10 @@
           <calcite-notice closable icon kind="info" open>
             <div slot="title">How to edit media</div>
             <div slot="message">
+              <p>
+                Adding media selects it in the Layer List and opens these controls automatically.
+                Select another media layer in the Layer List to switch which layer you edit.
+              </p>
               <p>
                 Use Transform to move, resize, or rotate the image. Use Edit Control Points to drag
                 points on the map or edit their coordinates below. Adjust Opacity to see through the

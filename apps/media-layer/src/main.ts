@@ -527,8 +527,15 @@ async function addMedia(source: string | File) {
     state.selectedMediaLayer = layer;
     showEditMediaAction.disabled = false;
 
-    if (!addMediaLayerPanel.closed) closeWorkspacePanels();
     resetAddPanel();
+    const item = await reactiveUtils.whenOnce(() =>
+      layerListElement.operationalItems.find((item) => item.layer === layer),
+    );
+    layerListElement.selectedItems.removeAll();
+    layerListElement.selectedItems.add(item);
+    showPanel(showEditMediaAction, editMediaPanel);
+    await setInteractiveLayer(layer);
+    await syncEditControls();
   } catch (error) {
     if (load.signal.aborted) return;
     console.error("Failed to add media layer:", error);
