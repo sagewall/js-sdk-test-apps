@@ -1,6 +1,7 @@
 import Collection from "@arcgis/core/core/Collection.js";
 import GeospatialPDFLayer from "@arcgis/core/layers/GeospatialPDFLayer.js";
 import MediaLayer from "@arcgis/core/layers/MediaLayer.js";
+import { getGeospatialPDFInfo } from "@arcgis/core/layers/support/geospatialPDFUtils.js";
 import Portal from "@arcgis/core/portal/Portal.js";
 import PortalItem from "@arcgis/core/portal/PortalItem.js";
 import ActionButton from "@arcgis/core/support/actions/ActionButton.js";
@@ -16,7 +17,9 @@ import "@esri/calcite-components/components/calcite-input-text";
 import "@esri/calcite-components/components/calcite-label";
 import "@esri/calcite-components/components/calcite-link";
 import "@esri/calcite-components/components/calcite-notice";
+import "@esri/calcite-components/components/calcite-option";
 import "@esri/calcite-components/components/calcite-panel";
+import "@esri/calcite-components/components/calcite-select";
 import "@esri/calcite-components/components/calcite-shell";
 import "@esri/calcite-components/components/calcite-shell-panel";
 import "@esri/calcite-components/components/calcite-switch";
@@ -24,23 +27,30 @@ import { convertPDFToMediaLayer } from "./pdf-to-media";
 import { createSaveableWebMap, isSaveCancelled } from "./save-webmap";
 import "./style.css";
 
-const viewElement = document.querySelector("arcgis-map")!;
-const shell = document.querySelector("calcite-shell")!;
+const addPageButton = document.querySelector<HTMLCalciteButtonElement>("#add-page")!;
+const cancelPageButton = document.querySelector<HTMLCalciteButtonElement>("#cancel-page")!;
 const chooseButton = document.querySelector<HTMLCalciteButtonElement>("#choose-file")!;
-const fileInput = document.querySelector<HTMLInputElement>("#file-input")!;
 const clipSwitch = document.querySelector<HTMLCalciteSwitchElement>("#clip")!;
-const status = document.querySelector<HTMLCalciteNoticeElement>("#status")!;
-const statusTitle = document.querySelector("#status-title")!;
-const statusMessage = document.querySelector("#status-message")!;
+const fileInput = document.querySelector<HTMLInputElement>("#file-input")!;
 const layerList = document.querySelector("arcgis-layer-list")!;
+const pagePicker = document.querySelector<HTMLElement>("#page-picker")!;
+const pageSelect = document.querySelector<HTMLCalciteSelectElement>("#page-select")!;
 const saveButton = document.querySelector<HTMLCalciteButtonElement>("#save-webmap")!;
-const titleInput = document.querySelector<HTMLCalciteInputTextElement>("#webmap-title")!;
 const savedWebMapLink = document.querySelector<HTMLCalciteLinkElement>("#saved-webmap-link")!;
+const shell = document.querySelector("calcite-shell")!;
+const status = document.querySelector<HTMLCalciteNoticeElement>("#status")!;
+const statusMessage = document.querySelector("#status-message")!;
+const statusTitle = document.querySelector("#status-title")!;
+const titleInput = document.querySelector<HTMLCalciteInputTextElement>("#webmap-title")!;
+const viewElement = document.querySelector("arcgis-map")!;
 const webMap = new WebMap({ basemap: "topo" });
-viewElement.map = webMap;
-let loading = false;
+
 let dragDepth = 0;
 let dropHandled = false;
+let loading = false;
+let pendingPDF: File | undefined;
+
+viewElement.map = webMap;
 
 layerList.listItemCreatedFunction = ({ item }) => {
   const layer = item.layer;
@@ -130,15 +140,18 @@ function showStatus(title: string, message: string, kind: StatusKind = "info") {
   statusMessage.textContent = message;
 }
 
-function updateSaveButton() {
+function updateControls() {
   saveButton.disabled = loading || !titleInput.value.trim();
+  pageSelect.disabled = loading;
+  addPageButton.disabled = loading;
+  cancelPageButton.disabled = loading;
 }
 
-titleInput.addEventListener("calciteInputTextInput", updateSaveButton);
+titleInput.addEventListener("calciteInputTextInput", updateControls);
 saveButton.addEventListener("click", async () => {
   if (loading || !titleInput.value.trim()) return;
   loading = true;
-  updateSaveButton();
+  updateControls();
   saveButton.loading = true;
   titleInput.disabled = true;
   chooseButton.disabled = true;
@@ -184,7 +197,7 @@ saveButton.addEventListener("click", async () => {
     titleInput.disabled = false;
     chooseButton.disabled = false;
     clipSwitch.disabled = false;
-    updateSaveButton();
+    updateControls();
   }
 });
 
@@ -194,7 +207,7 @@ async function addMediaLayer(pdfLayer: GeospatialPDFLayer) {
     return;
   }
   loading = true;
-  updateSaveButton();
+  updateControls();
   chooseButton.disabled = true;
   clipSwitch.disabled = true;
   showStatus("Creating MediaLayer", pdfLayer.title ?? "Geospatial PDF");
@@ -218,7 +231,7 @@ async function addMediaLayer(pdfLayer: GeospatialPDFLayer) {
     showStatus("Unable to create MediaLayer", String(error), "danger");
   } finally {
     loading = false;
-    updateSaveButton();
+    updateControls();
     chooseButton.disabled = false;
     clipSwitch.disabled = false;
   }
@@ -230,25 +243,109 @@ async function addPDF(files: File[] | FileList) {
     showStatus("Please wait", "A map operation is in progress. Drop your file after it finishes.");
     return;
   }
-  // The extension only filters obvious invalid input; layer.load() validates the PDF and its georeferencing.
+  // The extension only filters obvious invalid input; the SDK validates the PDF and its georeferencing.
   if (files.length !== 1 || !/\.pdf$/i.test(files[0].name)) {
     showStatus("Choose one PDF", "Drop a single file with a .pdf extension.", "danger");
     return;
   }
 
   const file = files[0];
+  clearPagePicker();
   loading = true;
-  updateSaveButton();
+  updateControls();
   chooseButton.loading = true;
   chooseButton.disabled = true;
-  showStatus("Loading PDF", file.name);
+  showStatus("Inspecting PDF", file.name);
+  let page: number | undefined;
+
+  try {
+    const info = await getGeospatialPDFInfo(file);
+    if (!info.isSupported) {
+      const reason = info.passwordProtected
+        ? "Password-protected PDFs are not supported."
+        : info.corrupted
+          ? "The PDF is corrupted or invalid."
+          : !info.loaded
+            ? "The PDF could not be read."
+            : "The PDF does not contain a supported georeferenced map frame.";
+      throw new Error(reason);
+    }
+
+    if (info.totalPages > 1) {
+      pendingPDF = file;
+      pageSelect.replaceChildren(
+        ...info.mapFrames.map((frame) => {
+          const option = document.createElement("calcite-option");
+          option.value = String(frame.page);
+          option.textContent = `Page ${frame.page}`;
+          return option;
+        }),
+      );
+      pageSelect.value = String(info.mapFrames[0].page);
+      pagePicker.hidden = false;
+      showStatus(
+        "Choose a page",
+        `${file.name} has ${info.totalPages} pages. Only georeferenced pages are listed.`,
+      );
+    } else {
+      page = info.mapFrames[0].page;
+    }
+  } catch (error) {
+    console.error("Unable to inspect geospatial PDF", error);
+    showStatus(
+      "Unable to load PDF",
+      error instanceof Error ? error.message : String(error),
+      "danger",
+    );
+  } finally {
+    loading = false;
+    updateControls();
+    chooseButton.loading = false;
+    chooseButton.disabled = false;
+  }
+
+  if (page !== undefined) await loadPDFPage(file, page, false);
+}
+
+function clearPagePicker() {
+  pendingPDF = undefined;
+  pagePicker.hidden = true;
+  pageSelect.replaceChildren();
+}
+
+addPageButton.addEventListener("click", () => {
+  if (loading || !pendingPDF) return;
+  const file = pendingPDF;
+  const page = Number(pageSelect.value);
+  if (!Number.isInteger(page) || page < 1) {
+    showStatus("Choose a page", "Select a georeferenced page to add.", "danger");
+    return;
+  }
+  clearPagePicker();
+  void loadPDFPage(file, page, true);
+});
+
+cancelPageButton.addEventListener("click", () => {
+  if (loading) return;
+  clearPagePicker();
+  showStatus("Selection cancelled", "Choose another PDF or drop one onto the map.");
+});
+
+async function loadPDFPage(file: File, page: number, showPage: boolean) {
+  loading = true;
+  updateControls();
+  chooseButton.loading = true;
+  chooseButton.disabled = true;
+  const title = showPage ? `${file.name} - page ${page}` : file.name;
+  showStatus("Loading PDF", title);
   let layer: GeospatialPDFLayer | undefined;
 
   try {
     // Read the local File in the browser, using its embedded georeferencing instead of manual placement.
     layer = new GeospatialPDFLayer({
       data: file,
-      title: file.name,
+      title,
+      page,
       clippedToNeatline: clipSwitch.checked,
     });
     // Wait for the map component's underlying view before using its map and layer-view APIs.
@@ -269,7 +366,7 @@ async function addPDF(files: File[] | FileList) {
       await viewElement.goTo(layer.fullExtent.clone().expand(1.1), {
         animate: false,
       });
-      showStatus("PDF added", file.name, "success");
+      showStatus("PDF added", title, "success");
     } catch (error) {
       // Keep the loaded layer on the map even if zooming fails.
       console.error("Unable to zoom to PDF", error);
@@ -285,7 +382,7 @@ async function addPDF(files: File[] | FileList) {
     showStatus("Unable to load PDF", String(error), "danger");
   } finally {
     loading = false;
-    updateSaveButton();
+    updateControls();
     chooseButton.loading = false;
     chooseButton.disabled = false;
   }

@@ -35,6 +35,19 @@
               >Choose PDF</calcite-button
             >
             <input id="file-input" type="file" accept=".pdf,application/pdf" hidden />
+            <div id="page-picker" hidden>
+              <calcite-label>
+                <span id="page-picker-label">Georeferenced page</span>
+                <calcite-select
+                  id="page-select"
+                  aria-labelledby="page-picker-label"
+                ></calcite-select>
+              </calcite-label>
+              <calcite-button id="add-page" width="full">Add selected page</calcite-button>
+              <calcite-button id="cancel-page" appearance="transparent" width="full">
+                Cancel
+              </calcite-button>
+            </div>
             <calcite-label layout="inline">
               <calcite-switch id="clip" checked></calcite-switch>
               Clip PDFs to neatlines
@@ -42,7 +55,7 @@
             <calcite-notice id="status" open icon="information" kind="info" aria-live="polite">
               <div slot="title" id="status-title">Ready for a PDF</div>
               <div slot="message" id="status-message">
-                Requires embedded georeferencing. Only the first page and map frame are displayed.
+                Requires embedded georeferencing. One map frame is displayed per selected page.
               </div>
             </calcite-notice>
           </calcite-block>
