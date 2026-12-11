@@ -1,3 +1,3 @@
 export const sharedBuildConfig = {
-  chunkSizeWarningLimit: 2000,
+  chunkSizeWarningLimit: 3500,
 };
