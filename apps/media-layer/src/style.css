@@ -69,6 +69,11 @@ https://github.com/parcel-bundler/lightningcss/issues/1196
   margin: 0.25rem 0 0;
 }
 
+#media-opacity-slider {
+  box-sizing: border-box;
+  padding-inline: 1.5rem;
+}
+
 .media-source-separator {
   align-items: center;
   color: var(--calcite-color-text-2);

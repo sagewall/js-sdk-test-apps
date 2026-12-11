@@ -31,6 +31,7 @@ import "@esri/calcite-components/components/calcite-segmented-control";
 import "@esri/calcite-components/components/calcite-segmented-control-item";
 import "@esri/calcite-components/components/calcite-shell";
 import "@esri/calcite-components/components/calcite-shell-panel";
+import "@esri/calcite-components/components/calcite-slider";
 import "@esri/calcite-components/components/calcite-switch";
 import { createLatestWinsAsyncSetter } from "./interactive-state";
 import "./style.css";
@@ -106,6 +107,7 @@ const mapElement = document.querySelector<ArcgisMap>("arcgis-map")!;
 const mapPointsSection = document.querySelector<HTMLCalciteBlockElement>("#map-points-section")!;
 const mediaFileInput = document.querySelector<HTMLInputElement>("#media-file-input")!;
 const mediaUrlInput = document.querySelector<HTMLCalciteInputTextElement>("#new-media-url")!;
+const opacitySlider = document.querySelector<HTMLCalciteSliderElement>("#media-opacity-slider")!;
 const reshapePointControls = document.querySelector<HTMLDivElement>("#reshape-point-controls")!;
 const redoControlPointEditsButton = document.querySelector<HTMLCalciteButtonElement>(
   "#redo-control-point-edits",
@@ -173,6 +175,8 @@ const mediaObjectUrls = new WeakMap<MediaLayer, string>();
 // Initial app setup
 // ------------------------------
 
+opacitySlider.labelFormatter = (value) => value.toFixed(0);
+
 mapElement.map = webMap;
 await mapElement.viewOnReady();
 
@@ -204,6 +208,20 @@ layerListElement.listItemCreatedFunction = (event) => {
     ],
   ];
 };
+
+mapElement.view.addHandles(
+  reactiveUtils.watch(
+    () => {
+      const source = getSelectedMediaLayer()?.source;
+      return source instanceof ImageElement ? source.opacity : null;
+    },
+    (opacity) => {
+      opacitySlider.disabled = opacity === null;
+      opacitySlider.value = (opacity ?? 1) * 100;
+    },
+    { initial: true },
+  ),
+);
 
 // ------------------------------
 // Event listeners and handlers
@@ -363,6 +381,14 @@ layerListElement.addEventListener("arcgisTriggerAction", async (event) => {
 
 mediaUrlInput.addEventListener("calciteInputTextInput", () => {
   updateAddMediaControls();
+});
+
+opacitySlider.addEventListener("calciteSliderInput", () => {
+  const source = getSelectedMediaLayer()?.source;
+  // Editing shortcuts change the image's opacity rather than the layer's.
+  if (source instanceof ImageElement) {
+    source.opacity = Number(opacitySlider.value) / 100;
+  }
 });
 
 redoControlPointEditsButton.addEventListener("click", () => {

@@ -107,7 +107,8 @@
             <div slot="message">
               <p>
                 Use Transform to move, resize, or rotate the image. Use Edit Control Points to drag
-                points on the map or edit their coordinates below.
+                points on the map or edit their coordinates below. Adjust Opacity to see through the
+                image while positioning it.
               </p>
               <p>With the map focused, use these shortcuts:</p>
               <ul>
@@ -122,6 +123,20 @@
               Use the buttons below to undo or redo coordinate edits.
             </div>
           </calcite-notice>
+
+          <calcite-label>
+            Opacity
+            <calcite-slider
+              disabled
+              id="media-opacity-slider"
+              label="Opacity"
+              label-handles
+              min="0"
+              max="100"
+              step="1"
+              value="100"
+            ></calcite-slider>
+          </calcite-label>
 
           <calcite-segmented-control
             id="edit-media-tool-segmented-control"
