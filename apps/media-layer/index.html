@@ -16,6 +16,12 @@
       >
         <calcite-action-bar expanded slot="action-bar">
           <calcite-action
+            icon="folder-open"
+            id="show-load-webmap-action"
+            text="Load WebMap"
+            text-enabled
+          ></calcite-action>
+          <calcite-action
             icon="add-layer"
             id="show-add-media-layer-action"
             text="Add media"
@@ -39,6 +45,34 @@
             text-enabled
           ></calcite-action>
         </calcite-action-bar>
+
+        <calcite-panel closable closed heading="Load WebMap" id="load-webmap-panel">
+          <calcite-notice icon kind="info" open>
+            <div slot="title">Open an existing WebMap</div>
+            <div slot="message">
+              Loading replaces the current map. Save any changes first. After loading, Save WebMap
+              updates that item in its original portal and requires permission to update it.
+            </div>
+          </calcite-notice>
+
+          <calcite-input-text
+            id="webmap-portal-url"
+            label-text="Portal URL"
+            value="https://www.arcgis.com"
+            required
+          ></calcite-input-text>
+          <calcite-input-text
+            id="webmap-item-id"
+            label-text="WebMap item ID"
+            placeholder="32-character item ID"
+            required
+          ></calcite-input-text>
+          <calcite-button disabled id="load-webmap" width="full">Load WebMap</calcite-button>
+          <calcite-notice icon id="load-webmap-notice" kind="info" aria-live="polite">
+            <div id="load-webmap-title" slot="title"></div>
+            <div id="load-webmap-message" slot="message"></div>
+          </calcite-notice>
+        </calcite-panel>
 
         <calcite-panel closable closed heading="Add media layer" id="add-media-layer-panel">
           <calcite-notice closable icon kind="info" open>
@@ -195,6 +229,9 @@
           ></calcite-input-text>
 
           <calcite-button appearance="solid" id="save-webmap" width="full">Save</calcite-button>
+          <calcite-button appearance="outline" hidden id="save-new-webmap" width="full">
+            Save New WebMap
+          </calcite-button>
         </calcite-panel>
       </calcite-shell-panel>
 
