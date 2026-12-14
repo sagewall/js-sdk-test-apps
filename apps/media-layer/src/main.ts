@@ -1,6 +1,7 @@
 import { createDefaultControlPointsGeoreference } from "@arcgis/core/applications/MapViewer/mediaUtils.js";
 import * as reactiveUtils from "@arcgis/core/core/reactiveUtils.js";
 import type Item from "@arcgis/core/layerList/Item.js";
+import type Layer from "@arcgis/core/layers/Layer.js";
 import MediaLayer from "@arcgis/core/layers/MediaLayer.js";
 import ControlPointsGeoreference from "@arcgis/core/layers/support/ControlPointsGeoreference.js";
 import ImageElement from "@arcgis/core/layers/support/ImageElement.js";
@@ -34,6 +35,7 @@ import "@esri/calcite-components/components/calcite-shell-panel";
 import "@esri/calcite-components/components/calcite-slider";
 import "@esri/calcite-components/components/calcite-switch";
 import { createLatestWinsAsyncSetter } from "./interactive-state";
+import { loadPortalLayer } from "./load-portal-layer";
 import { loadWebMap } from "./load-webmap";
 import "./style.css";
 
@@ -90,6 +92,14 @@ const addMediaError = document.querySelector<HTMLCalciteNoticeElement>("#add-med
 const addMediaErrorMessage = document.querySelector<HTMLDivElement>("#add-media-error-message")!;
 const addMediaLayerPanel =
   document.querySelector<HTMLCalcitePanelElement>("#add-media-layer-panel")!;
+const addPortalLayerButton = document.querySelector<HTMLCalciteButtonElement>("#add-portal-layer")!;
+const addPortalLayerMessage = document.querySelector<HTMLDivElement>("#add-portal-layer-message")!;
+const addPortalLayerNotice = document.querySelector<HTMLCalciteNoticeElement>(
+  "#add-portal-layer-notice",
+)!;
+const addPortalLayerPanel =
+  document.querySelector<HTMLCalcitePanelElement>("#add-portal-layer-panel")!;
+const addPortalLayerTitle = document.querySelector<HTMLDivElement>("#add-portal-layer-title")!;
 const cancelAddMediaLayerButton =
   document.querySelector<HTMLCalciteButtonElement>("#cancel-add-media-layer")!;
 const chooseMediaFileButton =
@@ -103,7 +113,10 @@ const editMediaToolSegmentedControl = document.querySelector<HTMLCalciteSegmente
 const editSourcePointsSwitch = document.querySelector<HTMLCalciteSwitchElement>(
   "#edit-source-points-switch",
 )!;
+const layerItemIdInput = document.querySelector<HTMLCalciteInputTextElement>("#layer-item-id")!;
 const layerListElement = document.querySelector<ArcgisLayerList>("arcgis-layer-list")!;
+const layerPortalUrlInput =
+  document.querySelector<HTMLCalciteInputTextElement>("#layer-portal-url")!;
 const loadWebMapButton = document.querySelector<HTMLCalciteButtonElement>("#load-webmap")!;
 const loadWebMapMessage = document.querySelector<HTMLDivElement>("#load-webmap-message")!;
 const loadWebMapNotice = document.querySelector<HTMLCalciteNoticeElement>("#load-webmap-notice")!;
@@ -133,6 +146,9 @@ const saveWebMapPanel = document.querySelector<HTMLCalcitePanelElement>("#save-w
 const shellPanelEnd = document.querySelector<HTMLCalciteShellPanelElement>("#shell-panel-end")!;
 const showAddMediaLayerAction = document.querySelector<HTMLCalciteActionElement>(
   "#show-add-media-layer-action",
+)!;
+const showAddPortalLayerAction = document.querySelector<HTMLCalciteActionElement>(
+  "#show-add-portal-layer-action",
 )!;
 const showEditMediaAction =
   document.querySelector<HTMLCalciteActionElement>("#show-edit-media-action")!;
@@ -170,11 +186,18 @@ const state: AppState = {
 };
 const workspaceActions = [
   showLoadWebMapAction,
+  showAddPortalLayerAction,
   showAddMediaLayerAction,
   showEditMediaAction,
   showSaveWebMapAction,
 ];
-const workspacePanels = [loadWebMapPanel, addMediaLayerPanel, editMediaPanel, saveWebMapPanel];
+const workspacePanels = [
+  loadWebMapPanel,
+  addPortalLayerPanel,
+  addMediaLayerPanel,
+  editMediaPanel,
+  saveWebMapPanel,
+];
 
 // ------------------------------
 // Mutable runtime state
@@ -255,6 +278,39 @@ addMediaLayerPanel.addEventListener("calcitePanelClose", () => {
   void setInteractiveLayer(null);
 });
 
+addPortalLayerButton.addEventListener("click", async () => {
+  if (isWebMapOperationPending) return;
+  setWebMapOperationPending(true);
+  addPortalLayerButton.loading = true;
+  addPortalLayerNotice.kind = "info";
+  addPortalLayerTitle.textContent = "Adding layer";
+  addPortalLayerMessage.textContent = "Connecting to the portal and loading the layer.";
+  addPortalLayerNotice.open = true;
+  let layer: Layer | undefined;
+  try {
+    layer = await loadPortalLayer(layerPortalUrlInput.value, layerItemIdInput.value);
+    webMap.add(layer);
+    await mapElement.whenLayerView(layer);
+    addPortalLayerNotice.kind = "success";
+    addPortalLayerTitle.textContent = "Layer added";
+    addPortalLayerMessage.textContent = layer.title ?? "Portal layer";
+  } catch (error) {
+    if (layer) {
+      webMap.remove(layer);
+      layer.destroy();
+    }
+    console.error("Failed to add portal layer:", error);
+    addPortalLayerNotice.kind = "danger";
+    addPortalLayerTitle.textContent = "Unable to add layer";
+    addPortalLayerMessage.textContent = error instanceof Error ? error.message : String(error);
+  } finally {
+    addPortalLayerButton.loading = false;
+    setWebMapOperationPending(false);
+  }
+});
+
+addPortalLayerPanel.addEventListener("calcitePanelClose", closeWorkspacePanels);
+
 cancelAddMediaLayerButton.addEventListener("click", () => {
   closeWorkspacePanels();
   void setInteractiveLayer(null);
@@ -320,6 +376,8 @@ editSourcePointsSwitch.addEventListener("calciteSwitchChange", async () => {
   }
 });
 
+layerItemIdInput.addEventListener("calciteInputTextInput", updateAddPortalLayerControls);
+
 layerListElement.addEventListener("arcgisSelectedItemsChange", () => {
   if (isWebMapOperationPending) return;
   const previousSelectedMediaLayerId = state.selectedMediaLayer?.id ?? null;
@@ -371,6 +429,8 @@ layerListElement.addEventListener("arcgisTriggerAction", async (event) => {
       break;
   }
 });
+
+layerPortalUrlInput.addEventListener("calciteInputTextInput", updateAddPortalLayerControls);
 
 loadWebMapButton.addEventListener("click", async () => {
   if (isWebMapOperationPending) return;
@@ -498,6 +558,11 @@ saveWebMapPanel.addEventListener("calcitePanelClose", () => {
 showAddMediaLayerAction.addEventListener("click", () => {
   void setInteractiveLayer(null);
   toggleWorkspacePanel(showAddMediaLayerAction, addMediaLayerPanel);
+});
+
+showAddPortalLayerAction.addEventListener("click", () => {
+  void setInteractiveLayer(null);
+  toggleWorkspacePanel(showAddPortalLayerAction, addPortalLayerPanel);
 });
 
 showEditMediaAction.addEventListener("click", async () => {
@@ -1167,8 +1232,10 @@ function setWebMapOperationPending(pending: boolean) {
   workspaceActions.forEach((action) => {
     action.disabled = pending || (action === showEditMediaAction && !state.selectedMediaLayer);
   });
+  addPortalLayerPanel.closable = !pending;
   loadWebMapPanel.closable = !pending;
   layerListElement.inert = pending;
+  updateAddPortalLayerControls();
   updateLoadWebMapControls();
   updateSaveWebMapControls();
 }
@@ -1316,6 +1383,13 @@ function updateAddMediaControls() {
   chooseMediaFileButton.disabled = !!activeMediaLoad;
   mediaUrlInput.disabled = !!activeMediaLoad;
   createMediaLayerButton.disabled = !!activeMediaLoad || !mediaUrlInput.value.trim();
+}
+
+function updateAddPortalLayerControls() {
+  addPortalLayerButton.disabled =
+    isWebMapOperationPending || !layerPortalUrlInput.value.trim() || !layerItemIdInput.value.trim();
+  layerItemIdInput.disabled = isWebMapOperationPending;
+  layerPortalUrlInput.disabled = isWebMapOperationPending;
 }
 
 function updateControlPointDisplay(layer: MediaLayer) {

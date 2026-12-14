@@ -1,4 +1,12 @@
-:is(#add-media-layer-panel, #edit-media-panel, #load-webmap-panel, #save-webmap-panel) > * + * {
+:is(
+    #add-media-layer-panel,
+    #add-portal-layer-panel,
+    #edit-media-panel,
+    #load-webmap-panel,
+    #save-webmap-panel
+  )
+  > *
+  + * {
   margin-top: var(--panel-content-gap);
 }
 

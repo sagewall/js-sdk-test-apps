@@ -21,6 +21,14 @@
             text="Load WebMap"
             text-enabled
           ></calcite-action>
+
+          <calcite-action
+            icon="portal"
+            id="show-add-portal-layer-action"
+            text="Add portal layer"
+            text-enabled
+          ></calcite-action>
+
           <calcite-action
             icon="add-layer"
             id="show-add-media-layer-action"
@@ -71,6 +79,34 @@
           <calcite-notice icon id="load-webmap-notice" kind="info" aria-live="polite">
             <div id="load-webmap-title" slot="title"></div>
             <div id="load-webmap-message" slot="message"></div>
+          </calcite-notice>
+        </calcite-panel>
+
+        <calcite-panel closable closed heading="Add portal layer" id="add-portal-layer-panel">
+          <calcite-notice icon kind="info" open>
+            <div slot="title">Add an existing layer</div>
+            <div slot="message">
+              Enter an ArcGIS Online or Enterprise portal URL and a layer item ID. The layer is
+              added to the current map without replacing its existing content. Save the WebMap to
+              keep the added layer. Private items require sign-in.
+            </div>
+          </calcite-notice>
+          <calcite-input-text
+            id="layer-portal-url"
+            label-text="Portal URL"
+            value="https://www.arcgis.com"
+            required
+          ></calcite-input-text>
+          <calcite-input-text
+            id="layer-item-id"
+            label-text="Layer item ID"
+            placeholder="32-character item ID"
+            required
+          ></calcite-input-text>
+          <calcite-button disabled id="add-portal-layer" width="full">Add layer</calcite-button>
+          <calcite-notice icon id="add-portal-layer-notice" kind="info" aria-live="polite">
+            <div id="add-portal-layer-title" slot="title"></div>
+            <div id="add-portal-layer-message" slot="message"></div>
           </calcite-notice>
         </calcite-panel>
 
