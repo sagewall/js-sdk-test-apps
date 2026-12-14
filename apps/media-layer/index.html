@@ -264,6 +264,19 @@
             value="Media Layer WebMap"
           ></calcite-input-text>
 
+          <div id="save-portal-controls">
+            <calcite-input-text
+              id="save-portal-url"
+              label-text="Portal URL for new WebMaps"
+              value="https://www.arcgis.com"
+              required
+            ></calcite-input-text>
+            <p>
+              The destination is fixed to the source portal when using portal content. Overwrite
+              WebMap always uses the existing item's portal.
+            </p>
+          </div>
+
           <calcite-button appearance="solid" id="save-webmap" width="full">Save</calcite-button>
           <calcite-button appearance="outline" hidden id="save-new-webmap" width="full">
             Save New WebMap

@@ -2,6 +2,7 @@ import PortalItem from "@arcgis/core/portal/PortalItem.js";
 import WebMap from "@arcgis/core/WebMap.js";
 import { afterAll, afterEach, expect, test, vi } from "vite-plus/test";
 import { loadWebMap } from "./load-webmap";
+import { createPortal } from "./portal-item";
 
 vi.hoisted(() => vi.stubGlobal("self", globalThis));
 afterEach(() => vi.restoreAllMocks());
@@ -17,6 +18,17 @@ function mockItemLoad(type = "Web Map") {
     return this;
   });
 }
+
+test("creates an explicit save portal without falling back to ArcGIS Online", () => {
+  expect(createPortal(" https://example.com/portal/ ").url).toBe("https://example.com/portal");
+});
+
+test.each(["", "not-a-url", "file:///portal", "https://example.com/portal?item=123"])(
+  "rejects an invalid save portal URL: %s",
+  (url) => {
+    expect(() => createPortal(url)).toThrow();
+  },
+);
 
 test("loads a WebMap from the specified Enterprise portal and keeps its save identity", async () => {
   mockItemLoad();

@@ -41,6 +41,7 @@ import "@esri/calcite-components/components/calcite-switch";
 import { createLatestWinsAsyncSetter } from "./interactive-state";
 import { loadPortalLayer } from "./load-portal-layer";
 import { loadWebMap } from "./load-webmap";
+import { createPortal } from "./portal-item";
 import "./style.css";
 
 // ------------------------------
@@ -141,6 +142,8 @@ const saveErrorMessage = document.querySelector<HTMLDivElement>("#save-error-mes
 const saveErrorNotice = document.querySelector<HTMLCalciteNoticeElement>("#save-error-notice")!;
 const saveLoader = document.querySelector<HTMLCalciteLoaderElement>("#save-loader")!;
 const saveNewWebMapButton = document.querySelector<HTMLCalciteButtonElement>("#save-new-webmap")!;
+const savePortalControls = document.querySelector<HTMLDivElement>("#save-portal-controls")!;
+const savePortalUrlInput = document.querySelector<HTMLCalciteInputTextElement>("#save-portal-url")!;
 const saveResultsDialog = document.querySelector<HTMLCalciteDialogElement>("#save-results-dialog")!;
 const saveSuccessLink = document.querySelector<HTMLCalciteLinkElement>("#save-success-link")!;
 const saveSuccessNotice = document.querySelector<HTMLCalciteNoticeElement>("#save-success-notice")!;
@@ -208,6 +211,7 @@ const workspacePanels = [
 // ------------------------------
 
 const mediaObjectUrls = new WeakMap<MediaLayer, string>();
+const portalLayerUrls = new WeakMap<Layer, string>();
 
 let activeMediaLoad: AbortController | null = null;
 let controlPointRedoStack: ControlPointsSnapshot[] = [];
@@ -295,6 +299,7 @@ addPortalLayerButton.addEventListener("click", async () => {
     layer = await loadPortalLayer(layerPortalUrlInput.value, layerItemIdInput.value);
     webMap.add(layer);
     await mapElement.whenLayerView(layer);
+    portalLayerUrls.set(layer, createPortal(layerPortalUrlInput.value).url);
     addPortalLayerNotice.kind = "success";
     addPortalLayerTitle.textContent = "Layer added";
     addPortalLayerMessage.textContent = layer.title ?? "Portal layer";
@@ -994,6 +999,15 @@ function getNextCoordinateValue(currentValue: number, rawValue: string) {
   return Number.isNaN(parsedValue) ? currentValue : parsedValue;
 }
 
+function getRequiredSavePortalUrl(): string | null {
+  if (webMap.portalItem?.id) return webMap.portalItem.portal.url;
+  for (const layer of webMap.layers) {
+    const url = portalLayerUrls.get(layer);
+    if (url) return url;
+  }
+  return null;
+}
+
 function getReshapeEditSourcePoints(layerView: MediaLayerView): boolean {
   const reshapeOptions = getMediaLayerInteractionOptions(layerView).reshapeOptions;
 
@@ -1102,6 +1116,7 @@ function removeLayer(layer: NonNullable<Item["layer"]>) {
       mediaObjectUrls.delete(mediaLayer);
     }
   }
+  updateSaveWebMapControls();
 }
 
 function renderControlPointRows() {
@@ -1182,6 +1197,10 @@ async function saveWebMap(mode: SaveMode) {
   setSaveDialogMode(mode);
 
   try {
+    const portal =
+      mode === "create"
+        ? createPortal(getRequiredSavePortalUrl() ?? savePortalUrlInput.value)
+        : webMap.portalItem?.portal;
     await webMap.updateFrom(mapElement.view);
 
     const description = "WebMap created with the media-layer sample app.";
@@ -1196,9 +1215,7 @@ async function saveWebMap(mode: SaveMode) {
       webMap.portalItem.title = title;
       item = await webMap.save();
     } else {
-      item = await webMap.saveAs(
-        new PortalItem({ description, portal: webMap.portalItem?.portal, title }),
-      );
+      item = await webMap.saveAs(new PortalItem({ description, portal, title }));
       webMap.portalItem = item;
     }
 
@@ -1486,10 +1503,15 @@ function updateMapPointFromRow(
 
 function updateSaveWebMapControls() {
   const item = webMap.portalItem;
+  const requiredPortalUrl = getRequiredSavePortalUrl();
   const title = webMapTitleInput.value.trim();
 
+  if (requiredPortalUrl) savePortalUrlInput.value = requiredPortalUrl;
   saveNewWebMapButton.disabled = isWebMapOperationPending;
   saveNewWebMapButton.hidden = !item?.id || !title || title === item.title?.trim();
+  savePortalControls.hidden = !!item?.id && saveNewWebMapButton.hidden;
+  savePortalUrlInput.disabled = isWebMapOperationPending || savePortalControls.hidden;
+  savePortalUrlInput.readOnly = requiredPortalUrl !== null;
   saveWebMapButton.disabled = isWebMapOperationPending;
   saveWebMapButton.textContent = item?.id ? "Overwrite WebMap" : "Save New WebMap";
   webMapTitleInput.disabled = isWebMapOperationPending;
