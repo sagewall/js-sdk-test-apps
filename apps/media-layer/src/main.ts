@@ -1,8 +1,12 @@
 import { createDefaultControlPointsGeoreference } from "@arcgis/core/applications/MapViewer/mediaUtils.js";
 import * as reactiveUtils from "@arcgis/core/core/reactiveUtils.js";
+import type Extent from "@arcgis/core/geometry/Extent.js";
 import type Item from "@arcgis/core/layerList/Item.js";
+import type GroupLayer from "@arcgis/core/layers/GroupLayer.js";
 import type Layer from "@arcgis/core/layers/Layer.js";
 import MediaLayer from "@arcgis/core/layers/MediaLayer.js";
+import type Sublayer from "@arcgis/core/layers/support/Sublayer.js";
+import type SubtypeSublayer from "@arcgis/core/layers/support/SubtypeSublayer.js";
 import ControlPointsGeoreference from "@arcgis/core/layers/support/ControlPointsGeoreference.js";
 import ImageElement from "@arcgis/core/layers/support/ImageElement.js";
 import PortalItem from "@arcgis/core/portal/PortalItem.js";
@@ -227,26 +231,26 @@ await mapElement.viewOnReady();
 updateSaveWebMapControls();
 
 layerListElement.listItemCreatedFunction = (event) => {
-  if (!(event.item.layer instanceof MediaLayer)) {
-    return;
-  }
-
   event.item.actionsSections = [
     [
       {
-        id: "zoom-to-media-layer",
+        id: "zoom-to-layer",
         icon: "zoom-out-fixed",
         title: "Zoom to layer",
         type: "button",
       },
+      ...(event.item.layer?.type === "media"
+        ? [
+            {
+              id: "reposition-media-layer",
+              icon: "move" as const,
+              title: "Reposition layer",
+              type: "button" as const,
+            },
+          ]
+        : []),
       {
-        id: "reposition-media-layer",
-        icon: "move",
-        title: "Reposition layer",
-        type: "button",
-      },
-      {
-        id: "remove-media-layer",
+        id: "remove-layer",
         icon: "trash",
         title: "Remove layer",
         type: "button",
@@ -413,18 +417,21 @@ layerListElement.addEventListener("arcgisSelectedItemsChange", () => {
 
 layerListElement.addEventListener("arcgisTriggerAction", async (event) => {
   const layer = event.detail.item.layer;
-  if (!(layer instanceof MediaLayer)) {
+  if (!layer) {
+    console.error("Cannot execute layer action: the list item has no layer.");
     return;
   }
 
   switch (event.detail.action.id) {
-    case "zoom-to-media-layer":
+    case "zoom-to-layer":
       await zoomToLayer(layer);
       break;
     case "reposition-media-layer":
-      await repositionLayer(layer);
+      if (layer.type === "media") {
+        await repositionLayer(layer as MediaLayer);
+      }
       break;
-    case "remove-media-layer":
+    case "remove-layer":
       removeLayer(layer);
       break;
   }
@@ -1059,20 +1066,41 @@ function refreshReshapePointUi(layer: MediaLayer) {
   updateControlPointDisplay(layer);
 }
 
-function removeLayer(layer: MediaLayer) {
-  if (state.selectedMediaLayer?.id === layer.id) {
+function removeLayer(layer: NonNullable<Item["layer"]>) {
+  let removed;
+  if (layer.type === "sublayer") {
+    const sublayer = layer as Sublayer;
+    removed = sublayer.parent?.sublayers?.remove(sublayer);
+  } else if (layer.type === "subtype-sublayer") {
+    const sublayer = layer as SubtypeSublayer;
+    removed = sublayer.parent?.sublayers.remove(sublayer);
+  } else {
+    const mapLayer = layer as Layer;
+    const parent = mapLayer.parent;
+    if (parent && "type" in parent && parent.type === "group") {
+      removed = (parent as GroupLayer).layers.remove(mapLayer);
+    } else {
+      removed = webMap.layers.remove(mapLayer);
+    }
+  }
+  if (!removed) {
+    console.error("Failed to remove layer:", layer.title);
+    return;
+  }
+  if (state.selectedMediaLayer && state.selectedMediaLayer.id === layer.id) {
     state.selectedMediaLayer = null;
     showEditMediaAction.disabled = true;
     showEditMediaAction.active = false;
     editMediaPanel.closed = true;
     resetEditControls();
   }
-
-  webMap.layers.remove(layer);
-  const objectUrl = mediaObjectUrls.get(layer);
-  if (objectUrl) {
-    URL.revokeObjectURL(objectUrl);
-    mediaObjectUrls.delete(layer);
+  if (layer.type === "media") {
+    const mediaLayer = layer as MediaLayer;
+    const objectUrl = mediaObjectUrls.get(mediaLayer);
+    if (objectUrl) {
+      URL.revokeObjectURL(objectUrl);
+      mediaObjectUrls.delete(mediaLayer);
+    }
   }
 }
 
@@ -1486,17 +1514,28 @@ function updateSourcePointFromRow(
   }
 }
 
-async function zoomToLayer(layer: MediaLayer) {
+async function zoomToLayer(layer: NonNullable<Item["layer"]>) {
   try {
-    await layer.load();
-
-    const targetExtent = layer.fullExtent;
-    if (!targetExtent) {
-      return;
+    async function getExtents(target: NonNullable<Item["layer"]>): Promise<Extent[]> {
+      if (target.type === "subtype-sublayer") {
+        const parent = (target as SubtypeSublayer).parent;
+        if (!parent) return [];
+        return getExtents(parent);
+      }
+      await target.load();
+      if (target.type === "group") {
+        const extents = await Promise.all((target as GroupLayer).layers.map(getExtents).toArray());
+        return extents.flat();
+      }
+      return target.fullExtent ? [target.fullExtent] : [];
     }
 
-    await mapElement.view.goTo(targetExtent.expand(EXTENT_EXPAND_FACTOR));
+    const extents = await getExtents(layer);
+    if (!extents.length) {
+      throw new Error("Layer has no extent to zoom to.");
+    }
+    await mapElement.view.goTo(extents.map((extent) => extent.expand(EXTENT_EXPAND_FACTOR)));
   } catch (error) {
-    console.error("Failed to zoom to media layer:", layer.title, error);
+    console.error("Failed to zoom to layer:", layer.title, error);
   }
 }
