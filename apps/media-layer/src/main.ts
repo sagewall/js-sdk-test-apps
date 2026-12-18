@@ -31,9 +31,11 @@ import "@esri/calcite-components/components/calcite-label";
 import "@esri/calcite-components/components/calcite-link";
 import "@esri/calcite-components/components/calcite-loader";
 import "@esri/calcite-components/components/calcite-notice";
+import "@esri/calcite-components/components/calcite-option";
 import "@esri/calcite-components/components/calcite-panel";
 import "@esri/calcite-components/components/calcite-segmented-control";
 import "@esri/calcite-components/components/calcite-segmented-control-item";
+import "@esri/calcite-components/components/calcite-select";
 import "@esri/calcite-components/components/calcite-shell";
 import "@esri/calcite-components/components/calcite-shell-panel";
 import "@esri/calcite-components/components/calcite-slider";
@@ -120,8 +122,6 @@ const editSourcePointsSwitch = document.querySelector<HTMLCalciteSwitchElement>(
 )!;
 const layerItemIdInput = document.querySelector<HTMLCalciteInputTextElement>("#layer-item-id")!;
 const layerListElement = document.querySelector<ArcgisLayerList>("arcgis-layer-list")!;
-const layerPortalUrlInput =
-  document.querySelector<HTMLCalciteInputTextElement>("#layer-portal-url")!;
 const loadWebMapButton = document.querySelector<HTMLCalciteButtonElement>("#load-webmap")!;
 const loadWebMapMessage = document.querySelector<HTMLDivElement>("#load-webmap-message")!;
 const loadWebMapNotice = document.querySelector<HTMLCalciteNoticeElement>("#load-webmap-notice")!;
@@ -134,6 +134,13 @@ const mapPointsSection = document.querySelector<HTMLCalciteBlockElement>("#map-p
 const mediaFileInput = document.querySelector<HTMLInputElement>("#media-file-input")!;
 const mediaUrlInput = document.querySelector<HTMLCalciteInputTextElement>("#new-media-url")!;
 const opacitySlider = document.querySelector<HTMLCalciteSliderElement>("#media-opacity-slider")!;
+const overwritePortalSummary = document.querySelector<HTMLParagraphElement>(
+  "#overwrite-portal-summary",
+)!;
+const overwritePortalUrl = document.querySelector<HTMLElement>("#overwrite-portal-url")!;
+const portalSettingsPanel =
+  document.querySelector<HTMLCalcitePanelElement>("#portal-settings-panel")!;
+const portalUrlSelect = document.querySelector<HTMLCalciteSelectElement>("#portal-url")!;
 const redoControlPointEditsButton = document.querySelector<HTMLCalciteButtonElement>(
   "#redo-control-point-edits",
 )!;
@@ -142,14 +149,13 @@ const saveErrorMessage = document.querySelector<HTMLDivElement>("#save-error-mes
 const saveErrorNotice = document.querySelector<HTMLCalciteNoticeElement>("#save-error-notice")!;
 const saveLoader = document.querySelector<HTMLCalciteLoaderElement>("#save-loader")!;
 const saveNewWebMapButton = document.querySelector<HTMLCalciteButtonElement>("#save-new-webmap")!;
-const savePortalControls = document.querySelector<HTMLDivElement>("#save-portal-controls")!;
-const savePortalUrlInput = document.querySelector<HTMLCalciteInputTextElement>("#save-portal-url")!;
 const saveResultsDialog = document.querySelector<HTMLCalciteDialogElement>("#save-results-dialog")!;
 const saveSuccessLink = document.querySelector<HTMLCalciteLinkElement>("#save-success-link")!;
 const saveSuccessNotice = document.querySelector<HTMLCalciteNoticeElement>("#save-success-notice")!;
 const saveSuccessTitle = document.querySelector<HTMLDivElement>("#save-success-title")!;
 const saveWebMapButton = document.querySelector<HTMLCalciteButtonElement>("#save-webmap")!;
 const saveWebMapPanel = document.querySelector<HTMLCalcitePanelElement>("#save-webmap-panel")!;
+const selectedPortalUrls = document.querySelectorAll<HTMLElement>(".selected-portal-url");
 const shellPanelEnd = document.querySelector<HTMLCalciteShellPanelElement>("#shell-panel-end")!;
 const showAddMediaLayerAction = document.querySelector<HTMLCalciteActionElement>(
   "#show-add-media-layer-action",
@@ -161,6 +167,9 @@ const showEditMediaAction =
   document.querySelector<HTMLCalciteActionElement>("#show-edit-media-action")!;
 const showLoadWebMapAction = document.querySelector<HTMLCalciteActionElement>(
   "#show-load-webmap-action",
+)!;
+const showPortalSettingsAction = document.querySelector<HTMLCalciteActionElement>(
+  "#show-portal-settings-action",
 )!;
 const showSaveWebMapAction = document.querySelector<HTMLCalciteActionElement>(
   "#show-save-webmap-action",
@@ -174,8 +183,6 @@ const undoControlPointEditsButton = document.querySelector<HTMLCalciteButtonElem
   "#undo-control-point-edits",
 )!;
 const webMapItemIdInput = document.querySelector<HTMLCalciteInputTextElement>("#webmap-item-id")!;
-const webMapPortalUrlInput =
-  document.querySelector<HTMLCalciteInputTextElement>("#webmap-portal-url")!;
 const webMapTitleInput = document.querySelector<HTMLCalciteInputTextElement>(
   "#webmap-title-input-text",
 )!;
@@ -192,6 +199,7 @@ const state: AppState = {
   selectedMediaLayer: null,
 };
 const workspaceActions = [
+  showPortalSettingsAction,
   showLoadWebMapAction,
   showAddPortalLayerAction,
   showAddMediaLayerAction,
@@ -199,6 +207,7 @@ const workspaceActions = [
   showSaveWebMapAction,
 ];
 const workspacePanels = [
+  portalSettingsPanel,
   loadWebMapPanel,
   addPortalLayerPanel,
   addMediaLayerPanel,
@@ -211,7 +220,6 @@ const workspacePanels = [
 // ------------------------------
 
 const mediaObjectUrls = new WeakMap<MediaLayer, string>();
-const portalLayerUrls = new WeakMap<Layer, string>();
 
 let activeMediaLoad: AbortController | null = null;
 let controlPointRedoStack: ControlPointsSnapshot[] = [];
@@ -232,6 +240,7 @@ opacitySlider.labelFormatter = (value) => value.toFixed(0);
 
 mapElement.map = webMap;
 await mapElement.viewOnReady();
+updateSelectedPortalDisplay();
 updateSaveWebMapControls();
 
 layerListElement.listItemCreatedFunction = (event) => {
@@ -296,10 +305,9 @@ addPortalLayerButton.addEventListener("click", async () => {
   addPortalLayerNotice.open = true;
   let layer: Layer | undefined;
   try {
-    layer = await loadPortalLayer(layerPortalUrlInput.value, layerItemIdInput.value);
+    layer = await loadPortalLayer(portalUrlSelect.value, layerItemIdInput.value);
     webMap.add(layer);
     await mapElement.whenLayerView(layer);
-    portalLayerUrls.set(layer, createPortal(layerPortalUrlInput.value).url);
     addPortalLayerNotice.kind = "success";
     addPortalLayerTitle.textContent = "Layer added";
     addPortalLayerMessage.textContent = layer.title ?? "Portal layer";
@@ -442,8 +450,6 @@ layerListElement.addEventListener("arcgisTriggerAction", async (event) => {
   }
 });
 
-layerPortalUrlInput.addEventListener("calciteInputTextInput", updateAddPortalLayerControls);
-
 loadWebMapButton.addEventListener("click", async () => {
   if (isWebMapOperationPending) return;
   setWebMapOperationPending(true);
@@ -454,7 +460,7 @@ loadWebMapButton.addEventListener("click", async () => {
   loadWebMapNotice.open = true;
   let candidate: WebMap | undefined;
   try {
-    candidate = await loadWebMap(webMapPortalUrlInput.value, webMapItemIdInput.value);
+    candidate = await loadWebMap(portalUrlSelect.value, webMapItemIdInput.value);
     await setInteractiveLayer(null);
     const previous = webMap;
     const previousViewpoint = mapElement.view.viewpoint.clone();
@@ -502,6 +508,10 @@ loadWebMapButton.addEventListener("click", async () => {
 });
 
 loadWebMapPanel.addEventListener("calcitePanelClose", closeWorkspacePanels);
+
+portalSettingsPanel.addEventListener("calcitePanelClose", closeWorkspacePanels);
+
+portalUrlSelect.addEventListener("calciteSelectChange", updateSelectedPortalDisplay);
 
 mapElement.addEventListener("dragover", (event) => {
   if (
@@ -604,6 +614,11 @@ showLoadWebMapAction.addEventListener("click", () => {
   toggleWorkspacePanel(showLoadWebMapAction, loadWebMapPanel);
 });
 
+showPortalSettingsAction.addEventListener("click", () => {
+  void setInteractiveLayer(null);
+  toggleWorkspacePanel(showPortalSettingsAction, portalSettingsPanel);
+});
+
 showSaveWebMapAction.addEventListener("click", () => {
   void setInteractiveLayer(null);
   updateSaveWebMapControls();
@@ -615,8 +630,6 @@ undoControlPointEditsButton.addEventListener("click", () => {
 });
 
 webMapItemIdInput.addEventListener("calciteInputTextInput", updateLoadWebMapControls);
-
-webMapPortalUrlInput.addEventListener("calciteInputTextInput", updateLoadWebMapControls);
 
 webMapTitleInput.addEventListener("calciteInputTextInput", updateSaveWebMapControls);
 
@@ -999,15 +1012,6 @@ function getNextCoordinateValue(currentValue: number, rawValue: string) {
   return Number.isNaN(parsedValue) ? currentValue : parsedValue;
 }
 
-function getRequiredSavePortalUrl(): string | null {
-  if (webMap.portalItem?.id) return webMap.portalItem.portal.url;
-  for (const layer of webMap.layers) {
-    const url = portalLayerUrls.get(layer);
-    if (url) return url;
-  }
-  return null;
-}
-
 function getReshapeEditSourcePoints(layerView: MediaLayerView): boolean {
   const reshapeOptions = getMediaLayerInteractionOptions(layerView).reshapeOptions;
 
@@ -1197,10 +1201,6 @@ async function saveWebMap(mode: SaveMode) {
   setSaveDialogMode(mode);
 
   try {
-    const portal =
-      mode === "create"
-        ? createPortal(getRequiredSavePortalUrl() ?? savePortalUrlInput.value)
-        : webMap.portalItem?.portal;
     await webMap.updateFrom(mapElement.view);
 
     const description = "WebMap created with the media-layer sample app.";
@@ -1215,7 +1215,9 @@ async function saveWebMap(mode: SaveMode) {
       webMap.portalItem.title = title;
       item = await webMap.save();
     } else {
-      item = await webMap.saveAs(new PortalItem({ description, portal, title }));
+      item = await webMap.saveAs(
+        new PortalItem({ description, portal: createPortal(portalUrlSelect.value), title }),
+      );
       webMap.portalItem = item;
     }
 
@@ -1279,6 +1281,8 @@ function setWebMapOperationPending(pending: boolean) {
   });
   addPortalLayerPanel.closable = !pending;
   loadWebMapPanel.closable = !pending;
+  portalSettingsPanel.closable = !pending;
+  portalUrlSelect.disabled = pending;
   layerListElement.inert = pending;
   updateAddPortalLayerControls();
   updateLoadWebMapControls();
@@ -1431,10 +1435,8 @@ function updateAddMediaControls() {
 }
 
 function updateAddPortalLayerControls() {
-  addPortalLayerButton.disabled =
-    isWebMapOperationPending || !layerPortalUrlInput.value.trim() || !layerItemIdInput.value.trim();
+  addPortalLayerButton.disabled = isWebMapOperationPending || !layerItemIdInput.value.trim();
   layerItemIdInput.disabled = isWebMapOperationPending;
-  layerPortalUrlInput.disabled = isWebMapOperationPending;
 }
 
 function updateControlPointDisplay(layer: MediaLayer) {
@@ -1480,12 +1482,8 @@ function updateControlPointSection(
 }
 
 function updateLoadWebMapControls() {
-  webMapPortalUrlInput.disabled = isWebMapOperationPending;
   webMapItemIdInput.disabled = isWebMapOperationPending;
-  loadWebMapButton.disabled =
-    isWebMapOperationPending ||
-    !webMapPortalUrlInput.value.trim() ||
-    !webMapItemIdInput.value.trim();
+  loadWebMapButton.disabled = isWebMapOperationPending || !webMapItemIdInput.value.trim();
 }
 
 function updateMapPointFromRow(
@@ -1503,18 +1501,21 @@ function updateMapPointFromRow(
 
 function updateSaveWebMapControls() {
   const item = webMap.portalItem;
-  const requiredPortalUrl = getRequiredSavePortalUrl();
   const title = webMapTitleInput.value.trim();
 
-  if (requiredPortalUrl) savePortalUrlInput.value = requiredPortalUrl;
+  overwritePortalSummary.hidden = !item?.id;
+  overwritePortalUrl.textContent = item?.id ? (item.portal?.url ?? "Unavailable") : "";
   saveNewWebMapButton.disabled = isWebMapOperationPending;
   saveNewWebMapButton.hidden = !item?.id || !title || title === item.title?.trim();
-  savePortalControls.hidden = !!item?.id && saveNewWebMapButton.hidden;
-  savePortalUrlInput.disabled = isWebMapOperationPending || savePortalControls.hidden;
-  savePortalUrlInput.readOnly = requiredPortalUrl !== null;
   saveWebMapButton.disabled = isWebMapOperationPending;
   saveWebMapButton.textContent = item?.id ? "Overwrite WebMap" : "Save New WebMap";
   webMapTitleInput.disabled = isWebMapOperationPending;
+}
+
+function updateSelectedPortalDisplay() {
+  selectedPortalUrls.forEach((element) => {
+    element.textContent = portalUrlSelect.value;
+  });
 }
 
 function updateSourcePointFromRow(

@@ -16,6 +16,13 @@
       >
         <calcite-action-bar expanded slot="action-bar">
           <calcite-action
+            icon="portal"
+            id="show-portal-settings-action"
+            text="Portal settings"
+            text-enabled
+          ></calcite-action>
+
+          <calcite-action
             icon="folder-open"
             id="show-load-webmap-action"
             text="Load WebMap"
@@ -54,6 +61,24 @@
           ></calcite-action>
         </calcite-action-bar>
 
+        <calcite-panel closable closed heading="Portal settings" id="portal-settings-panel">
+          <calcite-label>
+            Portal URL
+            <calcite-select id="portal-url">
+              <calcite-option value="https://www.arcgis.com" selected
+                >https://www.arcgis.com</calcite-option
+              >
+              <calcite-option value="https://devtesting.mapsdevext.arcgis.com/"
+                >https://devtesting.mapsdevext.arcgis.com/</calcite-option
+              >
+            </calcite-select>
+          </calcite-label>
+          <p>
+            Used to load WebMaps and layers and to save new WebMaps. Overwriting a WebMap always
+            uses its existing portal.
+          </p>
+        </calcite-panel>
+
         <calcite-panel closable closed heading="Load WebMap" id="load-webmap-panel">
           <calcite-notice icon kind="info" open>
             <div slot="title">Open an existing WebMap</div>
@@ -63,12 +88,9 @@
             </div>
           </calcite-notice>
 
-          <calcite-input-text
-            id="webmap-portal-url"
-            label-text="Portal URL"
-            value="https://www.arcgis.com"
-            required
-          ></calcite-input-text>
+          <p class="portal-summary">
+            Selected portal: <strong class="selected-portal-url"></strong>
+          </p>
           <calcite-input-text
             id="webmap-item-id"
             label-text="WebMap item ID"
@@ -86,17 +108,14 @@
           <calcite-notice icon kind="info" open>
             <div slot="title">Add an existing layer</div>
             <div slot="message">
-              Enter an ArcGIS Online or Enterprise portal URL and a layer item ID. The layer is
-              added to the current map without replacing its existing content. Save the WebMap to
-              keep the added layer. Private items require sign-in.
+              Enter a layer item ID from the selected portal. The layer is added to the current map
+              without replacing its existing content. Save the WebMap to keep the added layer.
+              Private items require sign-in.
             </div>
           </calcite-notice>
-          <calcite-input-text
-            id="layer-portal-url"
-            label-text="Portal URL"
-            value="https://www.arcgis.com"
-            required
-          ></calcite-input-text>
+          <p class="portal-summary">
+            Selected portal: <strong class="selected-portal-url"></strong>
+          </p>
           <calcite-input-text
             id="layer-item-id"
             label-text="Layer item ID"
@@ -258,24 +277,17 @@
         </calcite-panel>
 
         <calcite-panel closable closed heading="Save WebMap" id="save-webmap-panel">
+          <p class="portal-summary">
+            Selected portal for new WebMaps: <strong class="selected-portal-url"></strong>
+          </p>
+          <p class="portal-summary" hidden id="overwrite-portal-summary">
+            Overwrite portal: <strong id="overwrite-portal-url"></strong>
+          </p>
           <calcite-input-text
             id="webmap-title-input-text"
             label-text="WebMap title"
             value="Media Layer WebMap"
           ></calcite-input-text>
-
-          <div id="save-portal-controls">
-            <calcite-input-text
-              id="save-portal-url"
-              label-text="Portal URL for new WebMaps"
-              value="https://www.arcgis.com"
-              required
-            ></calcite-input-text>
-            <p>
-              The destination is fixed to the source portal when using portal content. Overwrite
-              WebMap always uses the existing item's portal.
-            </p>
-          </div>
 
           <calcite-button appearance="solid" id="save-webmap" width="full">Save</calcite-button>
           <calcite-button appearance="outline" hidden id="save-new-webmap" width="full">

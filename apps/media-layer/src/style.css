@@ -3,6 +3,7 @@
     #add-portal-layer-panel,
     #edit-media-panel,
     #load-webmap-panel,
+    #portal-settings-panel,
     #save-webmap-panel
   )
   > *
@@ -10,7 +11,7 @@
   margin-top: var(--panel-content-gap);
 }
 
-:is(#edit-media-panel, #save-webmap-panel) > :first-child {
+:is(#edit-media-panel, #portal-settings-panel, #save-webmap-panel) > :first-child {
   margin-top: var(--panel-content-gap);
 }
 
@@ -75,6 +76,12 @@ https://github.com/parcel-bundler/lightningcss/issues/1196
   color: var(--calcite-color-text-2);
   font-size: 0.875rem;
   margin: 0.25rem 0 0;
+}
+
+.portal-summary {
+  color: var(--calcite-color-text-2);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
 }
 
 #media-opacity-slider {
