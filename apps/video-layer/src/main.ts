@@ -241,6 +241,9 @@ screenshotButton.addEventListener("click", async () => {
   screenshotButton.disabled = true;
   try {
     const screenshot = await videoPlayerElement.takeScreenshot({ format: "png" });
+    if (!screenshot) {
+      throw new Error("Unable to capture a video screenshot.");
+    }
     const link = document.createElement("a");
     link.href = screenshot.dataUrl;
     link.download = "video-screenshot.png";
